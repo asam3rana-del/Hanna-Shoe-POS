@@ -80,7 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const _partyRed = Color(0xFFD32F4A);
   static const _partyRedBg = Color(0xFFFCEBEB);
 
-  static const _defaultShopName = 'Hanna Shoes';
+  static const _defaultShopName = 'Hanna Footwear';
 
   AppPalette get _p => ThemeManager.palette;
 
@@ -161,7 +161,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           TextButton(
             onPressed: () async {
-              await Share.share(text, subject: 'Hanna Shoe POS Crash Log');
+              await Share.share(text, subject: 'Hanna Footwear Crash Log');
               await CrashHandler.clearLastCrash();
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
@@ -706,7 +706,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(
               color: ThemeManager.cream, fontSize: wide ? 26 : 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
       const SizedBox(height: 3),
-      Text('$date   •   ${Loc.t('SHOE POS', 'شوز POS')}',
+      Text('$date   •   ${Loc.t('FOOTWEAR POS', 'فٹ ویئر POS')}',
           style: TextStyle(color: ThemeManager.cream.withValues(alpha: 0.55), fontSize: 12, letterSpacing: 0.4)),
     ]);
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/theme_manager.dart';
 import 'hanna_shoe_logo.dart';
 
-/// Hanna Shoe POS — executive UI parts (dashboard aur shoe screens).
+/// Hanna Footwear — executive UI parts (dashboard aur shoe screens).
 /// Navy -> royal blue gradient, champagne gold hairlines, cream text. Hanna Fitness jaisa premium,
 /// lekin shoes ka apna andaaz (jute ka watermark, gold pills, warm KPI tiles).
 

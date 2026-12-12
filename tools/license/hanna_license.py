@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hanna Shoe POS — license key generator (Python version; Node wala hanna_license.js bhi same key banata hai).
+"""Hanna Footwear — license key generator (Python version; Node wala hanna_license.js bhi same key banata hai).
 
     pip install cryptography
     python hanna_license.py issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" --days 365

@@ -87,7 +87,7 @@ class _LabelPrintScreenState extends State<LabelPrintScreen> {
     setState(() => _busy = true);
     try {
       final bytes = await buildLabelsPdf(jobs, _size, shopName: _showShop ? _shop : '');
-      await Printing.layoutPdf(name: 'Hanna Shoe POS stickers', onLayout: (_) async => bytes);
+      await Printing.layoutPdf(name: 'Hanna Footwear stickers', onLayout: (_) async => bytes);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${Loc.t('Could not print', 'پرنٹ نہیں ہو سکا')}: $e')));

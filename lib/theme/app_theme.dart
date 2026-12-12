@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'theme_manager.dart';
 
-/// Hanna Shoe POS ka executive design system — poori app ek hi jagah se:
+/// Hanna Footwear ka executive design system — poori app ek hi jagah se:
 /// navy (#0B1A33) surfaces + royal blue (#2563C9 / dark mode #6FA8FF) accent, gol konay, saaf borders,
 /// accent buttons, floating snackbars. (Hanna Fitness wala premium andaaz, shoes ke apne (royal blue) rang mein.)
 ///

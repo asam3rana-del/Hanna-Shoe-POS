@@ -1,4 +1,4 @@
-# Hanna Shoe POS — app icon
+# Hanna Footwear — app icon
 
 Hanna Software Series ka Shoes icon (HD, series ka andaaz): royal blue radial background (`#2F6FD0 → #071A3D`),
 patli gold ring, gold "H" ke sutoon (metallic gradient, halka saya), beech mein cream juta (gehra neela sole, neeli silai

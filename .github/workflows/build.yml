@@ -141,7 +141,7 @@ jobs:
 
       # App icon: Hanna Software Series ka Shoes icon (app_icon/hanna_shoe_icon.svg se bane PNG).
       # Purane phones: mipmap-*/ic_launcher.png. Android 8+: adaptive icon (royal blue background + H/juta foreground).
-      - name: Set Android app icon (Hanna Shoes)
+      - name: Set Android app icon (Hanna Footwear)
         run: |
           set -e
           RES=android/app/src/main/res
@@ -226,26 +226,26 @@ jobs:
           fi
 
       # Windows runner ki tayyari (flutter create ke banaye hue files par):
-      #  1. Window title "Hanna Shoe POS", maximized khulti hai (restore = 1280x800).
+      #  1. Window title "Hanna Footwear", maximized khulti hai (restore = 1280x800).
       #  2. Ek waqt mein sirf EK app: dusri dafa kholne par purani window aage aa jaye
       #     (do copies ek hi SQLite DB par likhein to hisaab / sync bigar sakta hai).
-      #  3. Hanna Shoes icon (windows_assets/app_icon.ico = app_icon/hanna_shoe_icon.svg).
+      #  3. Hanna Footwear icon (windows_assets/app_icon.ico = app_icon/hanna_shoe_icon.svg).
       #  4. Runner.rc: CompanyName / ProductName. path_provider inhi se AppData folder banata hai:
-      #     %APPDATA%\Hanna Solutions\Hanna Shoe POS  (DB + settings). KABHI NA BADLEIN — badla to data "gum" lagega.
+      #     %APPDATA%\Hanna Solutions\Hanna Footwear  (DB + settings). KABHI NA BADLEIN — badla to data "gum" lagega.
       - name: Windows runner setup (title, single instance, icon, company name)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $main = 'windows/runner/main.cpp'
           $c = Get-Content $main -Raw
-          $c = $c -replace 'L"ah_developer_kiryana_store"', 'L"Hanna Shoe POS"'
+          $c = $c -replace 'L"ah_developer_kiryana_store"', 'L"Hanna Footwear"'
           $c = $c -replace 'Win32Window::Size size\(\d+, \d+\)', 'Win32Window::Size size(1280, 800)'
           $guard = @'
           $1
-            // Hanna Shoe POS: sirf ek instance. Dusri dafa kholne par pehli window aage le aao.
-            HANDLE hanna_single = ::CreateMutexW(nullptr, TRUE, L"Local\\HannaShoePOS_SingleInstance");
+            // Hanna Footwear: sirf ek instance. Dusri dafa kholne par pehli window aage le aao.
+            HANDLE hanna_single = ::CreateMutexW(nullptr, TRUE, L"Local\\HannaFootwear_SingleInstance");
             if (hanna_single != nullptr && ::GetLastError() == ERROR_ALREADY_EXISTS) {
-              HWND existing = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Hanna Shoe POS");
+              HWND existing = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Hanna Footwear");
               if (existing != nullptr) {
                 if (::IsIconic(existing)) ::ShowWindow(existing, SW_RESTORE);
                 ::SetForegroundWindow(existing);
@@ -255,7 +255,7 @@ jobs:
           '@
           $c = [regex]::new('(show_command\)\s*\{)').Replace($c, $guard, 1)
           Set-Content $main $c -NoNewline
-          foreach ($must in 'L"Hanna Shoe POS"', 'HannaShoePOS_SingleInstance', 'size(1280, 800)') {
+          foreach ($must in 'L"Hanna Footwear"', 'HannaFootwear_SingleInstance', 'size(1280, 800)') {
             if (-not (Select-String -Path $main -SimpleMatch $must -Quiet)) { Write-Error "main.cpp patch fail: $must" }
           }
 
@@ -274,11 +274,11 @@ jobs:
           $rc = 'windows/runner/Runner.rc'
           $r = Get-Content $rc -Raw
           $r = $r -replace 'VALUE "CompanyName", "[^"]*"', 'VALUE "CompanyName", "Hanna Solutions"'
-          $r = $r -replace 'VALUE "ProductName", "[^"]*"', 'VALUE "ProductName", "Hanna Shoe POS"'
-          $r = $r -replace 'VALUE "FileDescription", "[^"]*"', 'VALUE "FileDescription", "Hanna Shoe POS"'
+          $r = $r -replace 'VALUE "ProductName", "[^"]*"', 'VALUE "ProductName", "Hanna Footwear"'
+          $r = $r -replace 'VALUE "FileDescription", "[^"]*"', 'VALUE "FileDescription", "Hanna Footwear"'
           $r = $r -replace 'VALUE "LegalCopyright", "[^"]*"', 'VALUE "LegalCopyright", "Copyright (C) Hanna Solutions"'
           Set-Content $rc $r -NoNewline
-          foreach ($must in '"CompanyName", "Hanna Solutions"', '"ProductName", "Hanna Shoe POS"') {
+          foreach ($must in '"CompanyName", "Hanna Solutions"', '"ProductName", "Hanna Footwear"') {
             if (-not (Select-String -Path $rc -SimpleMatch $must -Quiet)) { Write-Error "Runner.rc patch fail: $must" }
           }
           Select-String -Path $rc -Pattern 'CompanyName|ProductName|FileDescription'
@@ -311,7 +311,7 @@ jobs:
           if (Test-Path $redist) { Copy-Item $redist $rel -Force } else { Write-Warning "vc_redist.x64.exe nahi mila (sirf DLLs bundle hongi)" }
 
           @"
-          Hanna Shoe POS - Windows
+          Hanna Footwear - Windows
           ==========================
           1. Poora zip kisi folder mein Extract karein (zip ke andar se exe na chalayein).
           2. ah_developer_kiryana_store.exe chalayein.
@@ -374,4 +374,4 @@ jobs:
           name: windows-build
           path: |
             Hanna-Shoe-POS-windows.zip
-            installer_out/HannaShoePOS-Setup-*.exe
+            installer_out/HannaFootwear-Setup-*.exe

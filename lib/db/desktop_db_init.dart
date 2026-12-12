@@ -12,7 +12,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// AppData (getApplicationSupportDirectory) mein rakhte hain: `%APPDATA%\\<company>\\<app>\\databases`.
 ///
 /// Windows par `<company>\\<app>` exe ke Runner.rc (CompanyName / ProductName) se aata hai. CI ab
-/// `Hanna Solutions\\Hanna Shoe POS` likhta hai (Kiryana wali Hanna POS se alag folder).
+/// `Hanna Solutions\\Hanna Footwear` likhta hai (Kiryana wali Hanna POS se alag folder).
 Future<void> initDesktopDatabase() async {
   if (kIsWeb || !(Platform.isWindows || Platform.isLinux)) return;
   sqfliteFfiInit();

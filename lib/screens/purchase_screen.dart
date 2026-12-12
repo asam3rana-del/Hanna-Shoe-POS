@@ -1430,8 +1430,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   static const Color _kBlue = Color(0xFF1450C7);
   static const Color _kGreen = Color(0xFF0E8A52);
 
-  // Saved shop_name, warna "Hanna Shoes".
-  String _firmName = 'Hanna Shoes';
+  // Saved shop_name, warna "Hanna Footwear".
+  String _firmName = 'Hanna Footwear';
 
   Future<void> _loadFirmName() async {
     final n = (await UserRepository.instance.getSetting('shop_name'))?.trim() ?? '';

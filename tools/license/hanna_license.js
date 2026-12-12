@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hanna Shoe POS — license key generator (developer ke computer par chalayein, kabhi customer ko na dein).
+// Hanna Footwear — license key generator (developer ke computer par chalayein, kabhi customer ko na dein).
 // Koi npm package nahi chahiye (Node 16+ ka built-in crypto).
 //
 //   node hanna_license.js genkey [--out hanna_shoe_license_private.key]

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Poori app ka ek hi palette (light ya dark) — Hanna Shoes "Royal Blue & Gold".
+/// Poori app ka ek hi palette (light ya dark) — Hanna Footwear "Royal Blue & Gold".
 /// Saari screens/widgets `ThemeManager.palette` se rang leti hain (Step 2 migration poori).
 /// `AppColors` mein ab sirf `fade()` / `fadeDark()` helpers bache hain.
 @immutable
@@ -34,7 +34,7 @@ class ThemeManager {
 
   static const _keyDarkMode = 'dark_mode';
 
-  // Hanna Shoe POS — "Royal Blue & Gold" executive palette (HD premium):
+  // Hanna Footwear — "Royal Blue & Gold" executive palette (HD premium):
   // gehre navy surfaces + royal blue accent aur gold, halka safed (light) ya matte navy-black (dark).
   // Series mein alag pehchan: POS navy, Pharmacy teal, Installment violet, Fitness gold, Bakery mulberry — Shoes royal blue (Hanna POS ke navy se roshan).
   // NOTE: purane naam (navy / teal) wahi rakhe taake 70+ screens bina tabdeeli naya rang lein:

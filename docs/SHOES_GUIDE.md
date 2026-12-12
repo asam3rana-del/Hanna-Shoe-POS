@@ -1,4 +1,4 @@
-# Hanna Shoe POS — Shoe Store Guide
+# Hanna Footwear — Shoe Store Guide
 
 ## 1. Naya article (ek hi dafa saare size)
 Dashboard › **Shoe Articles** › **New Article**

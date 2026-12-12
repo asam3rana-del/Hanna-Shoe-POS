@@ -1,9 +1,9 @@
-; Hanna Shoe POS — Windows installer (Inno Setup 6).
+; Hanna Footwear — Windows installer (Inno Setup 6).
 ; CI chalata hai:  ISCC.exe /DAppVersion=1.0.0 /DSourceDir=<Release folder> /DOutDir=<output> windows_assets\installer.iss
 ;
-; - Admin ki zaroorat nahi: user ke apne folder (%LOCALAPPDATA%\Programs\Hanna Shoe POS) mein install hota hai.
+; - Admin ki zaroorat nahi: user ke apne folder (%LOCALAPPDATA%\Programs\Hanna Footwear) mein install hota hai.
 ; - Visual C++ runtime DLLs Release folder mein pehle se hain (build.yml), is liye alag install nahi chahiye.
-; - Data (DB, settings) %APPDATA%\Hanna Solutions\Hanna Shoe POS mein hai — uninstall / update par NAHI mitta.
+; - Data (DB, settings) %APPDATA%\Hanna Solutions\Hanna Footwear mein hai — uninstall / update par NAHI mitta.
 
 #ifndef AppVersion
   #define AppVersion "1.0.0"
@@ -15,7 +15,7 @@
   #define OutDir "..\installer_out"
 #endif
 
-#define AppName "Hanna Shoe POS"
+#define AppName "Hanna Footwear"
 #define AppExe "ah_developer_kiryana_store.exe"
 
 [Setup]
@@ -34,7 +34,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutDir}
-OutputBaseFilename=HannaShoePOS-Setup-{#AppVersion}
+OutputBaseFilename=HannaFootwear-Setup-{#AppVersion}
 SetupIconFile=app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
@@ -59,4 +59,4 @@ Name: "{group}\{#AppName} Uninstall"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Hanna Shoe POS abhi kholein"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Hanna Footwear abhi kholein"; Flags: nowait postinstall skipifsilent

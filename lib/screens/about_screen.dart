@@ -135,19 +135,19 @@ class AboutScreen extends StatelessWidget {
                 border: Border.all(color: p.border),
               ),
               child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final n in const ['Hanna POS', 'Hanna Pharmacy', 'Hanna Installment', 'Hanna Fitness', 'Hanna Bakery', 'Hanna Shoes'])
+                for (final n in const ['Hanna POS', 'Hanna Pharmacy', 'Hanna Installment', 'Hanna Fitness', 'Hanna Bakery', 'Hanna Footwear'])
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
-                      color: n == 'Hanna Shoes' ? p.teal.withValues(alpha: 0.16) : p.fieldFill,
+                      color: n == 'Hanna Footwear' ? p.teal.withValues(alpha: 0.16) : p.fieldFill,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: n == 'Hanna Shoes' ? p.teal : p.border),
+                      border: Border.all(color: n == 'Hanna Footwear' ? p.teal : p.border),
                     ),
                     child: Text(n,
                         style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: n == 'Hanna Shoes' ? FontWeight.w900 : FontWeight.w600,
-                            color: n == 'Hanna Shoes' ? p.navyInk : p.textMuted)),
+                            fontWeight: n == 'Hanna Footwear' ? FontWeight.w900 : FontWeight.w600,
+                            color: n == 'Hanna Footwear' ? p.navyInk : p.textMuted)),
                   ),
               ]),
             ),

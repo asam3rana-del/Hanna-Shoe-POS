@@ -19,7 +19,7 @@ import '../utils/slip_pdf_data.dart';
 class SlipPdfService {
   SlipPdfService._();
 
-  static const _teal = PdfColor.fromInt(0xFF1E4FA3); // Hanna Shoes royal blue (accent patti / headings)
+  static const _teal = PdfColor.fromInt(0xFF1E4FA3); // Hanna Footwear royal blue (accent patti / headings)
   static const _navy = PdfColor.fromInt(0xFF1A2C4F); // navy (text / patli lakeer)
   static const _line = PdfColor.fromInt(0xFFEEF0F7);
 

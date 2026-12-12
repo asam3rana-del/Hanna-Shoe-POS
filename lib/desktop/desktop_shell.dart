@@ -459,7 +459,7 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback onLogout;
   final VoidCallback onHelp;
 
-  static const _bg = Color(0xFF060F22); // Hanna Shoes navy
+  static const _bg = Color(0xFF060F22); // Hanna Footwear navy
   static const _accent = Color(0xFFE8B06A); // gold
 
   @override
@@ -486,7 +486,7 @@ class _Sidebar extends StatelessWidget {
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('HANNA SHOES',
+                      Text('HANNA FOOTWEAR',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Color(0xFFF8EFEA), fontSize: 15.5, fontWeight: FontWeight.w900, letterSpacing: 2)),
                       Text('EXECUTIVE POS',

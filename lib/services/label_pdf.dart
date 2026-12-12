@@ -83,7 +83,7 @@ Future<Uint8List> buildLabelsPdf(List<LabelJob> jobs, LabelSize size, {String sh
   }
 
   pw.Document build() {
-    final doc = pw.Document(title: 'Hanna Shoe POS stickers');
+    final doc = pw.Document(title: 'Hanna Footwear stickers');
     if (size == LabelSize.a4Sheet) {
       const cols = 3, rows = 8;
       final margin = 8 * PdfPageFormat.mm;

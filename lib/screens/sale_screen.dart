@@ -243,8 +243,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   }
 
   /// Items khatam: Enter khali item box pe -> Discount.
-  // Saved shop_name, warna "Hanna Shoes".
-  String _firmName = 'Hanna Shoes';
+  // Saved shop_name, warna "Hanna Footwear".
+  String _firmName = 'Hanna Footwear';
 
   Future<void> _loadFirmName() async {
     final n = (await UserRepository.instance.getSetting('shop_name'))?.trim() ?? '';

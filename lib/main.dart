@@ -124,7 +124,7 @@ class AhDeveloperApp extends StatelessWidget {
           // Demo on/off par bhi poora tree naya (kisi screen mein doosri dukaan ka purana data na reh jaye).
           // License activate / expire par bhi poori app nayi (gate screen <-> app).
           key: ValueKey('$lang-$dark-$demo-$licensed'),
-          title: demo ? 'Hanna Shoe POS (DEMO)' : 'Hanna Shoe POS',
+          title: demo ? 'Hanna Footwear (DEMO)' : 'Hanna Footwear',
           debugShowCheckedModeBanner: false,
           theme: _buildTheme(p, dark),
           // Desktop: mouse se bhi drag-scroll (touch-screen POS jaisa).

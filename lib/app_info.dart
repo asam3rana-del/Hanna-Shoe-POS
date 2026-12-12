@@ -2,7 +2,7 @@
 class AppInfo {
   AppInfo._();
 
-  static const appName = 'Hanna Shoe POS';
+  static const appName = 'Hanna Footwear';
   static const developer = 'Asam Hameed';
   static const business = 'Hanna Solutions';
   static const appId = 'com.hannasolutions.shoes';

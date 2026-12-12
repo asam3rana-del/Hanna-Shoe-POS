@@ -1,4 +1,4 @@
-# License — Hanna Shoe POS
+# License — Hanna Footwear
 
 Offline license: internet ki zaroorat nahi. Har install ka apna **Device ID** hota hai; us ID ki key sirf
 usi device par chalti hai. Key Ed25519 se sign hoti hai — app ke andar sirf PUBLIC key hai, is liye koi
