@@ -42,7 +42,7 @@ Bakery wali key / license yahan nahi chalta. Private key `hanna_shoe_license_pri
   `check_root.sh`, `make_legacy_fixtures.py`, privacy / rules deploy scripts
 - `docs/` — license, setup, cloud sync, device roles, backup, expiry, app rules
 - `web_public/` — privacy policy page
-- `.github/workflows/` — `build.yml` (analyze + test, Android APK/AAB, iOS, Windows exe), `import-zip.yml`, `firebase-rules-test.yml`
+- `.github/workflows/` — `build.yml` (analyze + test, Android APK/AAB, Windows exe; iOS band), `import-zip.yml`, `firebase-rules-test.yml`
 
 `android/`, `ios/`, `windows/` repo mein nahi; CI `flutter create` se banata hai.
 
