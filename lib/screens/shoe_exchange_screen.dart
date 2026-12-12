@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../db/sale_history_repository.dart';
 import '../db/shoe_repository.dart';
+import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/shoe.dart';
 import '../services/session.dart';
