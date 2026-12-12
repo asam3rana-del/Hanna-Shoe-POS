@@ -4,8 +4,8 @@ import '../theme/theme_manager.dart';
 import 'hanna_shoe_logo.dart';
 
 /// Hanna Shoe POS — executive UI parts (dashboard aur shoe screens).
-/// Espresso -> saddle gradient, champagne gold hairlines, cream text. Hanna Fitness jaisa premium,
-/// lekin leather ka apna andaaz (jute ka watermark, gold pills, warm KPI tiles).
+/// Navy -> royal blue gradient, champagne gold hairlines, cream text. Hanna Fitness jaisa premium,
+/// lekin shoes ka apna andaaz (jute ka watermark, gold pills, warm KPI tiles).
 
 /// Hero panel: gradient + halka gold border + bara juta watermark ([watermark] diya ho to wo icon).
 class ShoeHero extends StatelessWidget {

@@ -258,7 +258,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       # App icon: Hanna Software Series ka Shoes icon (app_icon/hanna_shoe_icon.svg se bane PNG).
-      # Purane phones: mipmap-*/ic_launcher.png. Android 8+: adaptive icon (cognac background + H/juta foreground).
+      # Purane phones: mipmap-*/ic_launcher.png. Android 8+: adaptive icon (royal blue background + H/juta foreground).
       - name: Set Android app icon (Hanna Shoes)
         run: |
           set -e

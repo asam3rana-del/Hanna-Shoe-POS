@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_manager.dart';
 
-/// Screen header — espresso gradient + champagne gold (Hanna Shoes executive look), with
+/// Screen header — navy gradient + champagne gold (Hanna Shoes executive look), with
 /// title/subtitle on the left and a "View List" pill on the right.
 class PremiumHeader extends StatelessWidget {
   final String title;

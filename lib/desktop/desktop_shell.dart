@@ -456,8 +456,8 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback onLogout;
   final VoidCallback onHelp;
 
-  static const _bg = Color(0xFF17100B); // Hanna Shoes espresso
-  static const _accent = Color(0xFFE8B06A); // tan-gold
+  static const _bg = Color(0xFF060F22); // Hanna Shoes navy
+  static const _accent = Color(0xFFE8B06A); // gold
 
   @override
   Widget build(BuildContext context) {

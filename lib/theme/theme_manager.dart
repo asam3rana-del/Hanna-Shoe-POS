@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Poori app ka ek hi palette (light ya dark) — Hanna Shoes "Espresso & Cognac".
+/// Poori app ka ek hi palette (light ya dark) — Hanna Shoes "Royal Blue & Gold".
 /// Saari screens/widgets `ThemeManager.palette` se rang leti hain (Step 2 migration poori).
 /// `AppColors` mein ab sirf `fade()` / `fadeDark()` helpers bache hain.
 @immutable
@@ -34,47 +34,47 @@ class ThemeManager {
 
   static const _keyDarkMode = 'dark_mode';
 
-  // Hanna Shoe POS — "Espresso & Cognac" executive palette (HD premium, leather ka andaaz):
-  // espresso-brown surfaces + cognac / tan leather accent, cream (light) ya matte espresso-black (dark).
-  // Series mein alag pehchan: POS navy, Pharmacy teal, Installment violet, Fitness gold, Bakery mulberry — Shoes cognac.
+  // Hanna Shoe POS — "Royal Blue & Gold" executive palette (HD premium):
+  // gehre navy surfaces + royal blue accent aur gold, halka safed (light) ya matte navy-black (dark).
+  // Series mein alag pehchan: POS navy, Pharmacy teal, Installment violet, Fitness gold, Bakery mulberry — Shoes royal blue (Hanna POS ke navy se roshan).
   // NOTE: purane naam (navy / teal) wahi rakhe taake 70+ screens bina tabdeeli naya rang lein:
-  //   navy  = header / button surface (espresso)      teal = main accent (cognac)
-  //   navyInk = navy jab text / icon ho (light: dark leather, dark: tan)
+  //   navy  = header / button surface (gehra navy)      teal = main accent (royal blue)
+  //   navyInk = navy jab text / icon ho (light: gehra neela, dark: halka neela)
   static const light = AppPalette(
-    bg: Color(0xFFF6F1EB), cardWhite: Color(0xFFFFFDFC), navy: Color(0xFF21160F), teal: Color(0xFFA85A1E),
-    red: Color(0xFFD2452F), textDark: Color(0xFF24180F), textMuted: Color(0xFF857668), border: Color(0xFFECE2D8),
-    amber: Color(0xFFC97A12), fieldFill: Color(0xFFFAF5EF), headerSubtitleColor: Color(0xFFF1D3B2),
-    headerBadgeOverlay: Color(0x26FFFFFF), savedHighlightBg: Color(0xFFFAEBDC),
-    navyInk: Color(0xFF4A2E1C), navyLight: Color(0xFF4A3324), tealDark: Color(0xFF7C4012), redDark: Color(0xFFA9341F),
+    bg: Color(0xFFF3F6FB), cardWhite: Color(0xFFFFFDFC), navy: Color(0xFF0B1A33), teal: Color(0xFF2563C9),
+    red: Color(0xFFD2452F), textDark: Color(0xFF141C2B), textMuted: Color(0xFF66748A), border: Color(0xFFDDE4EE),
+    amber: Color(0xFFC97A12), fieldFill: Color(0xFFF5F8FC), headerSubtitleColor: Color(0xFFC9DAF5),
+    headerBadgeOverlay: Color(0x26FFFFFF), savedHighlightBg: Color(0xFFE3ECFA),
+    navyInk: Color(0xFF1E3A6E), navyLight: Color(0xFF23395F), tealDark: Color(0xFF1A4A9C), redDark: Color(0xFFA9341F),
     blue: Color(0xFF2F6FB0), orange: Color(0xFFD98A1C), purple: Color(0xFF6E4AA0),
     flatPurpleBg: Color(0xFFEEE8F6), flatPurpleFg: Color(0xFF5E3F8F), // lavender
     flatCoralBg: Color(0xFFFBE6DF), flatCoralFg: Color(0xFFB2401F), // terracotta (nuqsan / dena)
     flatBlueBg: Color(0xFFE3ECF4), flatBlueFg: Color(0xFF2B5D86), // slate
-    flatPinkBg: Color(0xFFF6E6D6), flatPinkFg: Color(0xFF8A4B1C), // leather (shoe articles)
+    flatPinkBg: Color(0xFFE2EBFA), flatPinkFg: Color(0xFF1E4FA3), // neela (shoe articles)
     flatTealBg: Color(0xFFE1F1E7), flatTealFg: Color(0xFF2B7A4B), // pistachio (wusool / theek)
     flatAmberBg: Color(0xFFF8EBD4), flatAmberFg: Color(0xFF9A6512), // caramel
   );
 
   static const dark = AppPalette(
-    bg: Color(0xFF0E0B08), cardWhite: Color(0xFF1A1410), navy: Color(0xFF21160F), teal: Color(0xFFE9A15E),
-    red: Color(0xFFFF7D6B), textDark: Color(0xFFF6EFE7), textMuted: Color(0xFFA89886), border: Color(0xFF30261D),
-    amber: Color(0xFFF0A94A), fieldFill: Color(0xFF221A13), headerSubtitleColor: Color(0xFFF1D3B2),
-    headerBadgeOverlay: Color(0x26FFFFFF), savedHighlightBg: Color(0xFF2E2116),
-    navyInk: Color(0xFFF2C9A0), navyLight: Color(0xFF4A3324), tealDark: Color(0xFFC7813F), redDark: Color(0xFFE0583F),
+    bg: Color(0xFF080D18), cardWhite: Color(0xFF111A2B), navy: Color(0xFF0B1A33), teal: Color(0xFF6FA8FF),
+    red: Color(0xFFFF7D6B), textDark: Color(0xFFEEF3FB), textMuted: Color(0xFF94A3BA), border: Color(0xFF23314A),
+    amber: Color(0xFFF0A94A), fieldFill: Color(0xFF17223A), headerSubtitleColor: Color(0xFFC9DAF5),
+    headerBadgeOverlay: Color(0x26FFFFFF), savedHighlightBg: Color(0xFF1B2C4C),
+    navyInk: Color(0xFFB9D2FF), navyLight: Color(0xFF23395F), tealDark: Color(0xFF4F8CEB), redDark: Color(0xFFE0583F),
     blue: Color(0xFF7FB0E6), orange: Color(0xFFF2B45C), purple: Color(0xFFC3A6EC),
     flatPurpleBg: Color(0xFF2E2540), flatPurpleFg: Color(0xFFD7C6F2),
     flatCoralBg: Color(0xFF44241B), flatCoralFg: Color(0xFFF7BFA9),
     flatBlueBg: Color(0xFF1C2B38), flatBlueFg: Color(0xFFB9D3EA),
-    flatPinkBg: Color(0xFF3E2715), flatPinkFg: Color(0xFFF3CFA6),
+    flatPinkBg: Color(0xFF1A2E55), flatPinkFg: Color(0xFFB9D2FF),
     flatTealBg: Color(0xFF1B3325), flatTealFg: Color(0xFFA8DEB8),
     flatAmberBg: Color(0xFF3E2C12), flatAmberFg: Color(0xFFF2CF8A),
   );
 
-  /// Premium gradient (hero header / desktop top bar / screen header): espresso -> saddle brown.
-  static const heroTop = Color(0xFF17100B);
-  static const heroBottom = Color(0xFF4A2C18);
+  /// Premium gradient (hero header / desktop top bar / screen header): gehra navy -> royal blue.
+  static const heroTop = Color(0xFF060F22);
+  static const heroBottom = Color(0xFF163A78);
 
-  /// Hero / gehre surfaces par accent (tan-gold) aur us par likhne ka rang (sirf gehre background par).
+  /// Hero / gehre surfaces par accent (gold) aur us par likhne ka rang (sirf gehre background par).
   static const gold = Color(0xFFE8B06A);
   static const goldSoft = Color(0xFFF6E0BE);
   static const onGold = Color(0xFF1E130A);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Hanna Software Series — Shoes ka HD logo (app icon jaisa, series ka andaaz): cognac leather background,
-/// patli gold ring, gold "H" ke do sutoon, beech mein cream juta (gehra sole, cognac silai aur fete).
+/// Hanna Software Series — Shoes ka HD logo (app icon jaisa, series ka andaaz): royal blue background,
+/// patli gold ring, gold "H" ke do sutoon, beech mein cream juta (gehra sole, neeli silai aur fete).
 /// Asal design: app_icon/hanna_shoe_icon.svg (512 x 512) — yahan usi naap se CustomPaint.
 class HannaShoeLogo extends StatelessWidget {
   const HannaShoeLogo({super.key, this.size = 64, this.glow = false});
@@ -34,7 +34,7 @@ class HannaShoeLogo extends StatelessWidget {
 class _LogoPainter extends CustomPainter {
   const _LogoPainter();
 
-  static const _cognac = Color(0xFFA2581F);
+  static const _stitch = Color(0xFF1D4FA3); // silai / fete (gehra neela)
 
   Paint _vgrad(Rect r, List<Color> colors, [List<double>? stops]) => Paint()
     ..isAntiAlias = true
@@ -58,14 +58,14 @@ class _LogoPainter extends CustomPainter {
     canvas.scale(size.width / 512, size.height / 512);
     const full = Rect.fromLTWH(0, 0, 512, 512);
 
-    // Background: cognac leather radial (Hanna series: har app ka apna rang)
+    // Background: royal blue radial (Hanna series: har app ka apna rang)
     canvas.drawRect(
       full,
       Paint()
         ..shader = const RadialGradient(
           center: Alignment(0, -0.24),
           radius: 0.75,
-          colors: [Color(0xFFA2581F), Color(0xFF5E3013), Color(0xFF2A1408)],
+          colors: [Color(0xFF2F6FD0), Color(0xFF153E86), Color(0xFF071A3D)],
           stops: [0, 0.6, 1],
         ).createShader(full),
     );
@@ -107,15 +107,15 @@ class _LogoPainter extends CustomPainter {
     canvas.drawPath(upper, _vgrad(upper.getBounds(), const [Color(0xFFFFFBF5), Color(0xFFEFDCC6)]));
     canvas.drawRRect(sole, Paint()
       ..isAntiAlias = true
-      ..color = const Color(0xFF3A1E0C));
+      ..color = const Color(0xFF0B2350));
 
-    // Cognac silai (nuqte) aur fete
+    // Neeli silai (nuqte) aur fete
     final stitch = Path()
       ..moveTo(214, 270)
       ..cubicTo(246, 268, 282, 266, 306, 278);
     final dot = Paint()
       ..isAntiAlias = true
-      ..color = _cognac;
+      ..color = _stitch;
     for (final m in stitch.computeMetrics()) {
       for (double d = 0; d <= m.length; d += 10) {
         final t = m.getTangentForOffset(d);
@@ -124,7 +124,7 @@ class _LogoPainter extends CustomPainter {
     }
     final lace = Paint()
       ..isAntiAlias = true
-      ..color = _cognac
+      ..color = _stitch
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
@@ -151,7 +151,7 @@ Path shoeUpperPath() => Path()
 
 /// Chhota ek-rang juta (cards, watermark) — Material mein juta icon nahi, is liye logo wala nishaan.
 class ShoeMark extends StatelessWidget {
-  const ShoeMark({super.key, this.size = 24, this.color = const Color(0xFFA2581F)});
+  const ShoeMark({super.key, this.size = 24, this.color = const Color(0xFF1D4FA3)});
 
   final double size;
   final Color color;

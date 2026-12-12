@@ -25,13 +25,13 @@ Code: `lib/models/shoe.dart`, `lib/db/shoe_repository.dart`, `lib/screens/shoe_*
 License (offline, device-bound, Ed25519 + 7 din trial): `docs/LICENSE_GUIDE.md`. Is app ki **apni** key hai (prefix `HSH1`),
 Bakery wali key / license yahan nahi chalta. Private key `hanna_shoe_license_private.key` repo mein kabhi na daalein.
 
-## Design — "Espresso & Cognac" (HD premium)
-- Gehre espresso surfaces + cognac / tan leather accent (light `#A85A1E`, dark `#E9A15E`), dark mode default.
+## Design — "Royal Blue & Gold" (HD premium)
+- Gehre navy surfaces + royal blue accent (light `#2563C9`, dark `#6FA8FF`) aur gold, dark mode default.
 - Rang ek jagah: `lib/theme/theme_manager.dart` (`AppPalette` light/dark, `heroTop/heroBottom`, `gold` = gehre surfaces
-  ka tan-gold accent, `onAccent`). Component theme: `lib/theme/app_theme.dart`.
+  ka gold accent, `onAccent`). Component theme: `lib/theme/app_theme.dart`.
 - Premium parts: `lib/widgets/shoe_premium.dart` (hero, pills, KPI tiles), `premium_header.dart`, logo + `ShoeMark`
   `hanna_shoe_logo.dart`.
-- App icon (HD, series ka andaaz: cognac + gold ring + gold H + cream juta): `app_icon/` (SVG master + Android / iOS PNG)
+- App icon (HD, series ka andaaz: royal blue + gold ring + gold H + cream juta): `app_icon/` (SVG master + Android / iOS PNG)
   aur `windows_assets/app_icon.ico`.
 
 ## Folder structure

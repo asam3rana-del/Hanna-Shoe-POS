@@ -1,9 +1,9 @@
 <svg width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Hanna Shoe POS icon" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="bg" cx="0.5" cy="0.38" r="0.75">
-      <stop offset="0" stop-color="#A2581F"/>
-      <stop offset="0.6" stop-color="#5E3013"/>
-      <stop offset="1" stop-color="#2A1408"/>
+      <stop offset="0" stop-color="#2F6FD0"/>
+      <stop offset="0.6" stop-color="#153E86"/>
+      <stop offset="1" stop-color="#071A3D"/>
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FBE7A6"/>
@@ -38,9 +38,9 @@
   <!-- beech mein juta (cream oxford, sole ke saath) -->
   <g filter="url(#soft)">
     <path d="M208 290 L208 232 Q208 218 222 218 L236 218 C242 238 258 246 274 247 C294 249 310 261 311 281 L311 290 Z" fill="url(#cream)"/>
-    <rect x="204" y="288" width="110" height="16" rx="8" fill="#3A1E0C"/>
+    <rect x="204" y="288" width="110" height="16" rx="8" fill="#0B2350"/>
   </g>
-  <!-- cognac silai aur fete -->
-  <path d="M214 270 C246 268 282 266 306 278" fill="none" stroke="#A2581F" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
-  <path d="M246 236 L256 229 M253 243 L264 235 M262 248 L273 240" fill="none" stroke="#A2581F" stroke-width="5" stroke-linecap="round"/>
+  <!-- neeli silai aur fete -->
+  <path d="M214 270 C246 268 282 266 306 278" fill="none" stroke="#1D4FA3" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <path d="M246 236 L256 229 M253 243 L264 235 M262 248 L273 240" fill="none" stroke="#1D4FA3" stroke-width="5" stroke-linecap="round"/>
 </svg>
