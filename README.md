@@ -13,14 +13,16 @@ Base: Hanna Bakery POS (bakery ke orders / production / wastage hata kar shoe mo
   barcode, sticker, item edit. Saare sizes ka rate ek saath; baad mein naye size / color.
 - **Size Stock Report:** kaunse article ke kaunse size mangwane hain, aur har size ke kul pairs (Gents / Ladies / Kids).
 - **Barcode stickers:** 50x25 / 38x25 roll ya A4 sheet; article ke saare stock ke sticker ek tap mein.
+- **Size Exchange (Admin):** bill › wapas aane wala joota › naya size; farq (lena / dena) screen batati hai.
+- **Best sellers:** pichhle 30 din ke sab se zyada bikne wale articles / sizes (Size Stock Report).
 - **Roz subah notification:** "X size khatam" — tap par Size Stock Report.
 - Dashboard: aaj ki sale, stock mein pairs, khatam sizes; "Sizes to order" board; Shoe Store Control grid.
-- Baqi wahi: sale / return (size badalna = return + nayi sale), purchase, parties (khata), expenses, workers, day book,
+- Baqi wahi: sale / return, purchase, parties (khata), expenses, workers, day book,
   reports, backup, cloud sync, printer, license.
 
 Article ki maloomat har item ke `searchTag` mein `shoe|article|color|size|gender|brand` ki shakal mein hai (cloud sync aur
 backup mein pehle se jata hai — nayi table / migration nahi). Item edit screen par ye tag band (read-only) hai.
-Code: `lib/models/shoe.dart`, `lib/db/shoe_repository.dart`, `lib/screens/shoe_*.dart`, test `test/shoe_test.dart`.
+User guide: `docs/SHOES_GUIDE.md`. Code: `lib/models/shoe.dart`, `lib/db/shoe_repository.dart`, `lib/screens/shoe_*.dart`, tests `test/shoe_test.dart`, `test/shoe_repository_test.dart`.
 
 License (offline, device-bound, Ed25519 + 7 din trial): `docs/LICENSE_GUIDE.md`. Is app ki **apni** key hai (prefix `HSH1`),
 Bakery wali key / license yahan nahi chalta. Private key `hanna_shoe_license_private.key` repo mein kabhi na daalein.

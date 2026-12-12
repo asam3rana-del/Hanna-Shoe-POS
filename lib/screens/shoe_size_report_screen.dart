@@ -7,7 +7,8 @@ import '../utils/loc.dart';
 import 'shoe_article_screen.dart';
 
 /// Size stock report: (1) kaunse article ke kaunse size khatam / kam hain — mangwane ki list,
-/// (2) har size ke kul pairs (sab articles) — kaunsa size zyada para hai, kaunsa kam.
+/// (2) har size ke kul pairs (sab articles) — kaunsa size zyada para hai, kaunsa kam,
+/// (3) pichhle 30 din mein sab se zyada bikne wale articles / sizes.
 class ShoeSizeReportScreen extends StatefulWidget {
   const ShoeSizeReportScreen({super.key});
 
@@ -17,6 +18,7 @@ class ShoeSizeReportScreen extends StatefulWidget {
 
 class _ShoeSizeReportScreenState extends State<ShoeSizeReportScreen> {
   List<ShoeVariant>? _all;
+  List<ShoeSales> _sales = const [];
   String _gender = '';
 
   @override
@@ -27,7 +29,16 @@ class _ShoeSizeReportScreenState extends State<ShoeSizeReportScreen> {
 
   Future<void> _load() async {
     final v = await ShoeRepository.instance.variants();
-    if (mounted) setState(() => _all = v);
+    var sales = const <ShoeSales>[];
+    try {
+      sales = await ShoeRepository.instance.sales(days: 30);
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _all = v;
+        _sales = sales;
+      });
+    }
   }
 
   @override
@@ -35,7 +46,7 @@ class _ShoeSizeReportScreenState extends State<ShoeSizeReportScreen> {
     final p = ThemeManager.palette;
     final all = _all;
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         backgroundColor: p.bg,
         appBar: AppBar(
@@ -43,12 +54,15 @@ class _ShoeSizeReportScreenState extends State<ShoeSizeReportScreen> {
           foregroundColor: Colors.white,
           title: Text(Loc.t('Size Stock Report', 'سائز سٹاک رپورٹ')),
           bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
             tabs: [
               Tab(text: Loc.t('To order', 'منگوانا ہے')),
               Tab(text: Loc.t('Pairs by size', 'سائز وار جوڑے')),
+              Tab(text: Loc.t('Best sellers', 'زیادہ بکنے والے')),
             ],
           ),
         ),
@@ -77,6 +91,7 @@ class _ShoeSizeReportScreenState extends State<ShoeSizeReportScreen> {
                   child: TabBarView(children: [
                     _toOrder(p, all.where((v) => _gender.isEmpty || v.gender == _gender).toList()),
                     _bySize(p, all),
+                    _best(p),
                   ]),
                 ),
               ]),
@@ -177,6 +192,71 @@ class _ShoeSizeReportScreenState extends State<ShoeSizeReportScreen> {
                     style: TextStyle(fontWeight: FontWeight.w800, color: e.value <= 0 ? p.red : p.textDark)),
               ),
             ]),
+          ),
+      ]),
+    );
+  }
+
+  Widget _best(AppPalette p) {
+    final list = _sales.where((x) => _gender.isEmpty || x.variant.gender == _gender).toList();
+    if (list.isEmpty) {
+      return Center(
+          child: Text(Loc.t('No shoe sales in the last 30 days', 'پچھلے 30 دن میں جوتوں کی کوئی سیل نہیں'),
+              style: TextStyle(color: p.textMuted)));
+    }
+    // Article war jama
+    final byArticle = <String, List<ShoeSales>>{};
+    for (final x in list) {
+      (byArticle[x.variant.articleKey] ??= []).add(x);
+    }
+    final arts = byArticle.values.toList()
+      ..sort((a, b) => b.fold(0.0, (s, x) => s + x.pairs).compareTo(a.fold(0.0, (s, x) => s + x.pairs)));
+    final bySize = <String, double>{};
+    for (final x in list) {
+      bySize[x.variant.size] = (bySize[x.variant.size] ?? 0) + x.pairs;
+    }
+    final sizes = bySize.keys.toList()..sort(compareSizes);
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 6, 12, 24), children: [
+        Text(Loc.t('Last 30 days • pairs sold by size', 'پچھلے 30 دن • سائز وار بکے جوڑے'),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: p.textMuted)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final s in sizes)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: p.cardWhite, borderRadius: BorderRadius.circular(10), border: Border.all(color: p.border)),
+              child: Text('#$s  •  ${bySize[s]!.round()}', style: TextStyle(fontWeight: FontWeight.w800, color: p.textDark)),
+            ),
+        ]),
+        const SizedBox(height: 14),
+        for (final (i, group) in arts.indexed)
+          Card(
+            color: p.cardWhite,
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 8),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.border)),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: i < 3 ? p.teal : p.fieldFill,
+                child: Text('${i + 1}', style: TextStyle(color: i < 3 ? Colors.white : p.textDark, fontWeight: FontWeight.w900)),
+              ),
+              title: Text(
+                  group.first.variant.brand.isEmpty ? group.first.variant.article : '${group.first.variant.brand} ${group.first.variant.article}',
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(
+                (group.toList()..sort((a, b) => b.pairs.compareTo(a.pairs)))
+                    .take(6)
+                    .map((x) => '${x.variant.color.isEmpty ? '' : '${x.variant.color} '}#${x.variant.size}: ${x.pairs.round()}')
+                    .join('   '),
+              ),
+              trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text('${group.fold(0.0, (s, x) => s + x.pairs).round()} ${Loc.t('pairs', 'جوڑے')}',
+                    style: TextStyle(fontWeight: FontWeight.w900, color: p.teal)),
+                Text('Rs ${group.fold(0.0, (s, x) => s + x.amount).round()}', style: TextStyle(fontSize: 12, color: p.textMuted)),
+              ]),
+            ),
           ),
       ]),
     );

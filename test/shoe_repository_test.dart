@@ -1,0 +1,157 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'package:ah_developer_kiryana_store/db/app_database.dart';
+import 'package:ah_developer_kiryana_store/db/product_repository.dart';
+import 'package:ah_developer_kiryana_store/db/sale_repository.dart';
+import 'package:ah_developer_kiryana_store/db/shoe_repository.dart';
+import 'package:ah_developer_kiryana_store/models/shoe.dart';
+import 'package:ah_developer_kiryana_store/services/session.dart';
+
+/// Shoe module ka asli DB par test: article banana, barcode, rate, naam badalna, size exchange, best sellers.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
+
+  late Directory tempDir;
+  final repo = ShoeRepository.instance;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    tempDir = await Directory.systemTemp.createTemp('hanna_shoe_repo_');
+    await AppDatabase.instance.close();
+    await databaseFactory.setDatabasesPath(tempDir.path);
+    Session.username = 'shoe-test-admin';
+    Session.role = 'admin';
+  });
+
+  tearDown(() async {
+    await AppDatabase.instance.close();
+    Session.username = null;
+    Session.role = 'cashier';
+    await tempDir.delete(recursive: true);
+  });
+
+  const draft = ShoeArticleDraft(
+    article: '821',
+    brand: 'Bata',
+    gender: ShoeGender.gents,
+    category: 'Formal',
+    colors: ['Black', 'Brown'],
+    sizes: ['7', '8', '9'],
+    cost: 1800,
+    salePrice: 2500,
+    reorderLevel: 1,
+  );
+
+  Future<double> stockOf(ShoeArticle a, String color, String size) async =>
+      (await ProductRepository.instance.find(a.cell(color, size)!.product.barcode))!.stock;
+
+  test('article: har color x size ek item, unique barcode, opening stock, dobara banane par sirf naye', () async {
+    final made = await repo.createArticle(draft, opening: {'Black|8': 3, 'Brown|9': 2});
+    expect(made, 6);
+    var a = (await repo.articles()).single;
+    expect(a.title, 'Bata 821');
+    expect(a.sizes, ['7', '8', '9']);
+    expect(a.colors, ['Black', 'Brown']);
+    expect(a.totalPairs, 5);
+    expect(a.cell('Black', '8')!.product.name, '821 Black #8');
+    expect(a.cell('Black', '8')!.product.unit, 'pair');
+    final codes = a.variants.map((v) => v.product.barcode).toSet();
+    expect(codes.length, 6);
+    expect(codes.every((c) => c.startsWith('S') && c.length == 10), isTrue);
+
+    // Dobara: 10 size naya, purane 6 waise hi (stock nahi chhera).
+    final more = await repo.createArticle(
+        ShoeArticleDraft(article: '821', brand: 'bata', colors: const ['Black', 'Brown'], sizes: const ['8', '10'], salePrice: 2500),
+        opening: {'Black|8': 99, 'Black|10': 1});
+    expect(more, 2);
+    a = (await repo.articles()).single;
+    expect(a.variants.length, 8);
+    expect(await stockOf(a, 'Black', '8'), 3);
+    expect(await stockOf(a, 'Black', '10'), 1);
+    expect(a.variants.map((v) => v.product.barcode).toSet().length, 8);
+    expect(await repo.existing('821', 'BATA'), isNotNull);
+    expect(await repo.existing('822', 'Bata'), isNull);
+  });
+
+  test('saare sizes ka rate ek saath', () async {
+    await repo.createArticle(draft);
+    final a = (await repo.articles()).single;
+    expect(await repo.updatePrices(a, cost: 1900, salePrice: 2700), 6);
+    final b = (await repo.articles()).single;
+    expect(b.variants.every((v) => v.product.salePrice == 2700 && v.product.cost == 1900), isTrue);
+    expect(b.priceVaries, isFalse);
+  });
+
+  test('naam / brand / qism badalna: har size ka naam + tag, barcode wahi; takrao par error', () async {
+    await repo.createArticle(draft, opening: {'Black|8': 4});
+    await repo.createArticle(const ShoeArticleDraft(article: 'Kito', colors: [''], sizes: ['36'], salePrice: 900));
+    var a = (await repo.article(shoeArticleKey('821', 'Bata')))!;
+    final code = a.cell('Black', '8')!.product.barcode;
+
+    await repo.updateArticleInfo(a, article: '821 Oxford', brand: 'Bata', gender: ShoeGender.gents, category: 'Office');
+    a = (await repo.article(shoeArticleKey('821 Oxford', 'Bata')))!;
+    expect(a.variants.length, 6);
+    expect(a.category, 'Office');
+    expect(a.cell('Black', '8')!.product.barcode, code);
+    expect(a.cell('Black', '8')!.product.name, '821 Oxford Black #8');
+    expect(await stockOf(a, 'Black', '8'), 4);
+    expect(await repo.article(shoeArticleKey('821', 'Bata')), isNull);
+
+    await expectLater(repo.updateArticleInfo(a, article: 'Kito'), throwsStateError);
+  });
+
+  test('size exchange: purana size stock mein wapas, naya nikla, nayi bill, farq sahi', () async {
+    await repo.createArticle(draft, opening: {'Black|8': 2, 'Black|9': 2});
+    var a = (await repo.articles()).single;
+    final eight = a.cell('Black', '8')!.product;
+    final nine = a.cell('Black', '9')!.product;
+
+    final inv = await SaleRepository.instance.saveSale(
+      lines: [
+        SaleLine(itemName: eight.name, barcode: eight.barcode, qty: 1, unit: 'pair', unitPrice: 2500, cost: 1800, amount: 2500),
+      ],
+      customerName: '',
+      discountInput: 0,
+      paidInput: 2500,
+      saleType: 'retail',
+      saleDateMillis: DateTime.now().millisecondsSinceEpoch,
+    );
+    expect(await stockOf(a, 'Black', '8'), 1);
+    expect((await repo.recentShoeSales()).map((s) => s.invoice), contains(inv));
+
+    final db = await AppDatabase.instance.database;
+    final item = (await db.query('sale_items', where: 'invoice=?', whereArgs: [inv])).single;
+    final r = await repo.exchange(invoice: inv, saleItemId: item['id'] as int, newItem: nine, newPrice: 2600);
+
+    expect(r.error, isNull);
+    expect(r.newInvoice, isNotNull);
+    expect(r.returnedTotal, 2500);
+    expect(r.newTotal, 2600);
+    expect(r.difference, 100);
+    expect(r.onCredit, isFalse);
+    a = (await repo.articles()).single;
+    expect(await stockOf(a, 'Black', '8'), 2);
+    expect(await stockOf(a, 'Black', '9'), 1);
+
+    // Best sellers: wapas hui bill nahi, nayi bill ka #9.
+    final sold = await repo.sales();
+    expect(sold.map((x) => x.variant.size), ['9']);
+    expect(sold.single.pairs, 1);
+  });
+
+  test('exchange sirf Admin', () async {
+    await repo.createArticle(draft, opening: {'Black|8': 1});
+    final a = (await repo.articles()).single;
+    Session.role = 'cashier';
+    await expectLater(
+      repo.exchange(invoice: 'X', saleItemId: 1, newItem: a.variants.first.product),
+      throwsStateError,
+    );
+  });
+}

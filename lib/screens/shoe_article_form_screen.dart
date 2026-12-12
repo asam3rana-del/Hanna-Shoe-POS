@@ -112,6 +112,26 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
       for (final e in _cells.entries)
         if ((double.tryParse(e.value.text.trim()) ?? 0) > 0) e.key: double.parse(e.value.text.trim()),
     };
+    if (_ex == null) {
+      final dup = await ShoeRepository.instance.existing(draft.article, draft.brand);
+      if (!mounted) return;
+      if (dup != null) {
+        final go = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(Loc.t('Article already exists', 'آرٹیکل پہلے سے موجود ہے')),
+            content: Text(Loc.t(
+                '"${dup.title}" already has ${dup.variants.length} size/color items. Add only the NEW sizes/colors to it? (Existing sizes and their stock stay as they are.)',
+                '"${dup.title}" میں پہلے سے ${dup.variants.length} سائز/رنگ ہیں۔ صرف نئے سائز/رنگ اس میں شامل کریں؟ (پرانے سائز اور ان کا سٹاک ویسا ہی رہے گا۔)')),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Add new sizes', 'نئے سائز شامل کریں'))),
+            ],
+          ),
+        );
+        if (go != true || !mounted) return;
+      }
+    }
     setState(() => _saving = true);
     try {
       final made = await ShoeRepository.instance.createArticle(draft, opening: opening);

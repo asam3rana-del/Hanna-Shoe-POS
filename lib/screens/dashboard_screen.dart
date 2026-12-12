@@ -26,6 +26,7 @@ import 'label_print_screen.dart';
 import 'shoe_article_form_screen.dart';
 import 'shoe_article_screen.dart';
 import 'shoe_articles_screen.dart';
+import 'shoe_exchange_screen.dart';
 import 'shoe_size_report_screen.dart';
 import '../db/shoe_repository.dart';
 import '../models/shoe.dart';
@@ -521,6 +522,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _Action('Size Stock', 'سائز سٹاک', 'Sizes to order, pairs per size', 'منگوانے والے سائز، سائز وار جوڑے', Icons.straighten,
           p.flatAmberBg, p.flatAmberFg,
           open: () => const ShoeSizeReportScreen()),
+      if (Session.isAdmin)
+        _Action('Size\nExchange', 'سائز\nتبدیلی', 'Return a pair, give another size', 'جوڑا واپس، دوسرا سائز دیں',
+            Icons.swap_horiz, p.flatTealBg, p.flatTealFg,
+            open: () => const ShoeExchangeScreen()),
       _Action('Barcode\nStickers', 'بارکوڈ\nاسٹیکر', 'Print size labels', 'سائز لیبل پرنٹ', Icons.qr_code_2, p.flatBlueBg,
           p.flatBlueFg,
           open: () => const LabelPrintScreen()),

@@ -9,6 +9,7 @@ import '../screens/backup_export_screen.dart';
 import '../screens/cash_screen.dart';
 import '../screens/label_print_screen.dart';
 import '../screens/shoe_articles_screen.dart';
+import '../screens/shoe_exchange_screen.dart';
 import '../screens/shoe_size_report_screen.dart';
 import '../screens/daily_bills_screen.dart';
 import '../screens/day_book_screen.dart';
@@ -176,6 +177,8 @@ class _DesktopShellState extends State<DesktopShell> {
       _NavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
           () => const PartyDashboardScreen()),
       _NavItem('articles', 'Shoe Articles', 'جوتوں کے آرٹیکل', Icons.grid_view_outlined, () => const ShoeArticlesScreen()),
+      if (role == 'admin')
+        _NavItem('exchange', 'Size Exchange', 'سائز تبدیلی', Icons.swap_horiz, () => const ShoeExchangeScreen()),
       _NavItem('sizes', 'Size Stock', 'سائز سٹاک', Icons.straighten, () => const ShoeSizeReportScreen()),
       _NavItem('labels', 'Barcode Stickers', 'بارکوڈ اسٹیکر', Icons.qr_code_2, () => const LabelPrintScreen()),
       _NavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),

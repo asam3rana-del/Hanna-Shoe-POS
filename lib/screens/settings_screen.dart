@@ -26,6 +26,7 @@ import '../sync/sync_repository.dart';
 import 'backup_export_screen.dart';
 import 'label_print_screen.dart';
 import 'shoe_articles_screen.dart';
+import 'shoe_exchange_screen.dart';
 import 'shoe_size_report_screen.dart';
 import '../license/license_screen.dart';
 import 'cash_screen.dart';
@@ -473,6 +474,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (Permissions.canAnyReport()) row(Icons.trending_up, 'Reports', 'رپورٹس', const ReportsScreen()),
       row(Icons.receipt_outlined, 'Sale', 'سیل', const SaleScreen()),
       row(Icons.grid_view_outlined, 'Shoe Articles', 'جوتوں کے آرٹیکل', const ShoeArticlesScreen(), color: p.flatPinkFg),
+      if (Session.isAdmin)
+        row(Icons.swap_horiz, 'Size Exchange', 'سائز تبدیلی', const ShoeExchangeScreen(), color: p.flatTealFg),
       row(Icons.straighten, 'Size Stock Report', 'سائز سٹاک رپورٹ', const ShoeSizeReportScreen(), color: p.flatAmberFg),
       row(Icons.qr_code_2, 'Barcode Stickers', 'بارکوڈ اسٹیکر', const LabelPrintScreen(), color: p.navyInk),
       if (Session.isAdmin)

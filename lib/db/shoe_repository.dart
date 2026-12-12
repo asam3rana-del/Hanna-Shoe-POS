@@ -1,7 +1,44 @@
 import '../models/product.dart';
+import '../models/sale.dart';
 import '../models/shoe.dart';
+import '../services/session.dart';
+import '../sync/device_tag.dart';
 import 'app_database.dart';
 import 'product_repository.dart';
+import 'sale_repository.dart';
+
+/// Size exchange ka nateeja (purana size wapas + naya size nayi bill par).
+class ShoeExchangeResult {
+  const ShoeExchangeResult({
+    required this.returnedTotal,
+    required this.newInvoice,
+    required this.newTotal,
+    required this.onCredit,
+    this.error,
+  });
+
+  /// Purane size ki wapsi ki qeemat (bill ke discount ke hisaab se).
+  final double returnedTotal;
+
+  /// Nayi bill ([newInvoice] null = wapsi ho gayi magar nayi bill nahi bani, [error] dekhein).
+  final String? newInvoice;
+  final double newTotal;
+
+  /// Asal bill udhaar thi to nayi bill bhi usi customer ke khate (udhaar) par.
+  final bool onCredit;
+  final String? error;
+
+  /// Musbat = customer ne mazeed dena hai, manfi = customer ko wapas dena hai.
+  double get difference => newTotal - returnedTotal;
+}
+
+/// Kis article / size ki kitni bikri (pairs) — "best sellers".
+class ShoeSales {
+  const ShoeSales(this.variant, this.pairs, this.amount);
+  final ShoeVariant variant;
+  final double pairs;
+  final double amount;
+}
 
 /// Shoe articles: har size / color ek alag product (apna barcode, apna stock) — is liye Sale, Purchase,
 /// Return, Stock, Sync aur Backup sab pehle jaise chalte hain. Article ki maloomat product ke `searchTag`
@@ -29,17 +66,24 @@ class ShoeRepository {
     return null;
   }
 
+  /// Is naam + brand ka article pehle se hai?
+  Future<ShoeArticle?> existing(String article, String brand) => this.article(shoeArticleKey(article, brand));
+
   /// Naya article: har color x size ka product. [opening] = 'color|size' -> pairs (khali = 0).
   /// Wapas: kitne naye variants bane (jo pehle se maujood the wo chhor diye).
   Future<int> createArticle(ShoeArticleDraft d, {Map<String, double> opening = const {}}) async {
     final existing = {for (final v in await variants()) if (v.articleKey == d.key) '${v.color}|${v.size}'};
     final used = await _allBarcodes();
+    var next = _nextSeq(used);
     var made = 0;
     for (final color in d.colors) {
       for (final size in d.sizes) {
         final cell = '$color|$size';
         if (existing.contains(cell)) continue;
-        final code = _newBarcode(used);
+        late String code;
+        do {
+          code = _code(next++);
+        } while (used.contains(code));
         used.add(code);
         final qty = opening[cell] ?? 0;
         final p = Product(
@@ -81,23 +125,145 @@ class ShoeRepository {
     return n;
   }
 
+  /// Article ka naam / brand / gender / qism badlo (har size ka naam aur tag saath). Barcode, stock, rate wahi.
+  /// Naya naam kisi doosre article se takraye to [StateError].
+  Future<int> updateArticleInfo(ShoeArticle a,
+      {required String article, String brand = '', String gender = '', String category = ''}) async {
+    final art = article.trim();
+    if (art.isEmpty) throw ArgumentError('Article ka naam khali nahi ho sakta');
+    final newKey = shoeArticleKey(art, brand);
+    if (newKey != a.key && await this.article(newKey) != null) {
+      throw StateError('"${brand.trim().isEmpty ? art : '${brand.trim()} $art'}" naam ka article pehle se hai');
+    }
+    var n = 0;
+    for (final v in a.variants) {
+      final cur = await ProductRepository.instance.find(v.product.barcode);
+      if (cur == null) continue;
+      await ProductRepository.instance.upsert(cur.copyWith(
+        name: shoeVariantName(art, v.color, v.size),
+        category: category.trim(),
+        searchTag: ShoeTag.build(article: art, color: v.color, size: v.size, gender: gender, brand: brand),
+      ));
+      n++;
+    }
+    return n;
+  }
+
+  /// Size badalna: purani bill ki ek line (ya us ka hissa) wapas, aur naya size nayi bill par.
+  /// Sirf Admin (wapsi ka asool). Asal bill poori adaa thi to nayi bill bhi naqad; udhaar thi to
+  /// nayi bill bhi usi customer ke khate par. Farq [ShoeExchangeResult.difference].
+  Future<ShoeExchangeResult> exchange({
+    required String invoice,
+    required int saleItemId,
+    required Product newItem,
+    double qty = 1,
+    double? newPrice,
+  }) async {
+    if (!Session.isAdmin) throw StateError('Size exchange sirf Admin kar sakta hai');
+    if (!qty.isFinite || qty <= 0) throw ArgumentError('Miqdaar darust nahi');
+    final db = await AppDatabase.instance.database;
+    final saleRows = await db.query('sales', where: 'invoice=?', whereArgs: [invoice], limit: 1);
+    if (saleRows.isEmpty) throw ArgumentError('Ye bill nahi mili');
+    final sale = Sale.fromMap(saleRows.first);
+    if (sale.status == 'returned') throw ArgumentError('Ye bill pehle hi wapas ho chuki hai');
+    final itemRows = await db.query('sale_items', where: 'id=? AND invoice=?', whereArgs: [saleItemId, invoice], limit: 1);
+    if (itemRows.isEmpty) throw ArgumentError('Bill mein ye item nahi mila');
+    final old = SaleItem.fromMap(itemRows.first);
+    final back = qty > old.qty ? old.qty : qty;
+    var customerName = '';
+    if (sale.customerId != null) {
+      final c = await db.query('customers', columns: ['name'], where: 'id=?', whereArgs: [sale.customerId], limit: 1);
+      if (c.isNotEmpty) customerName = (c.first['name'] as String?) ?? '';
+    }
+    final onCredit = sale.customerId != null && customerName.isNotEmpty && sale.paid < sale.total - 0.5;
+    final price = (newPrice != null && newPrice.isFinite && newPrice >= 0) ? newPrice : newItem.salePrice;
+
+    final ret = await SaleRepository.instance.returnSaleItems(invoice, {saleItemId: back});
+    final newTotal = (price * back).roundToDouble();
+    try {
+      final inv = await SaleRepository.instance.saveSale(
+        lines: [
+          SaleLine(
+            itemName: newItem.name,
+            barcode: newItem.barcode,
+            qty: back,
+            unit: newItem.unit,
+            unitPrice: price,
+            cost: newItem.cost,
+            amount: back * price,
+            mainUnit: newItem.unit,
+          ),
+        ],
+        customerName: customerName,
+        discountInput: 0,
+        paidInput: onCredit ? 0 : newTotal,
+        saleType: 'retail',
+        saleDateMillis: DateTime.now().millisecondsSinceEpoch,
+        overrideCreditLimit: true,
+      );
+      return ShoeExchangeResult(returnedTotal: ret.returnedTotal, newInvoice: inv, newTotal: newTotal, onCredit: onCredit);
+    } catch (e) {
+      return ShoeExchangeResult(
+          returnedTotal: ret.returnedTotal, newInvoice: null, newTotal: 0, onCredit: onCredit, error: '$e');
+    }
+  }
+
+  /// Taaza bills jin mein koi juta bika (exchange ke liye), naya pehle. [query] = invoice ka hissa.
+  Future<List<Sale>> recentShoeSales({int limit = 40, String query = ''}) async {
+    final db = await AppDatabase.instance.database;
+    final q = query.trim();
+    final rows = await db.rawQuery(
+      'SELECT s.* FROM sales s WHERE s.status != \'returned\' '
+      "AND EXISTS (SELECT 1 FROM sale_items si WHERE si.invoice = s.invoice AND si.barcode LIKE 'S%') "
+      '${q.isEmpty ? '' : 'AND s.invoice LIKE ? '}'
+      'ORDER BY s.createdAt DESC LIMIT ?',
+      [if (q.isNotEmpty) '%$q%', limit],
+    );
+    return rows.map(Sale.fromMap).toList();
+  }
+
+  /// Pichhle [days] din mein har size ki bikri (wapas hui bills ke baghair), zyada bikne wale pehle.
+  Future<List<ShoeSales>> sales({int days = 30, DateTime? now}) async {
+    final db = await AppDatabase.instance.database;
+    final t = now ?? DateTime.now();
+    final from = DateTime(t.year, t.month, t.day).subtract(Duration(days: days - 1)).millisecondsSinceEpoch;
+    final rows = await db.rawQuery(
+      'SELECT si.barcode AS barcode, SUM(si.qty) AS q, SUM(si.amount) AS amt FROM sale_items si '
+      'JOIN sales s ON s.invoice = si.invoice '
+      "WHERE s.status != 'returned' AND s.createdAt >= ? AND si.barcode LIKE 'S%' GROUP BY si.barcode",
+      [from],
+    );
+    final byCode = {for (final v in await variants()) v.product.barcode: v};
+    final out = <ShoeSales>[
+      for (final r in rows)
+        if (byCode[r['barcode']] case final v?)
+          ShoeSales(v, ((r['q'] as num?) ?? 0).toDouble(), ((r['amt'] as num?) ?? 0).toDouble()),
+    ];
+    out.sort((a, b) => b.pairs.compareTo(a.pairs));
+    return out;
+  }
+
   Future<Set<String>> _allBarcodes() async {
     final db = await AppDatabase.instance.database;
     final rows = await db.query('products', columns: ['barcode']);
     return {for (final r in rows) '${r['barcode']}'};
   }
 
-  int _seq = 0;
+  /// Is device ke barcode: `S` + device tag (4 akhsar) + 5 hindse ginti — jaise `S7F3A00012`.
+  /// Har phone ka apna tag, is liye do phone ek hi waqt article banayein to bhi barcode nahi takrate.
+  static String get _prefix => 'S${DeviceTag.current}';
 
-  /// Chhota, scan-friendly barcode: S + waqt ke 8 hindse + 2 hindse ginti (jaise S4821930712).
-  /// Is device par maujood barcode se kabhi nahi takrata.
-  String _newBarcode(Set<String> used) {
-    var t = DateTime.now().millisecondsSinceEpoch ~/ 10;
-    while (true) {
-      _seq = (_seq + 1) % 100;
-      final code = 'S${(t % 100000000).toString().padLeft(8, '0')}${_seq.toString().padLeft(2, '0')}';
-      if (!used.contains(code)) return code;
-      if (_seq == 99) t++;
+  String _code(int n) => '$_prefix${n.toString().padLeft(5, '0')}';
+
+  int _nextSeq(Set<String> used) {
+    final p = _prefix;
+    var max = 0;
+    for (final c in used) {
+      if (c.length == p.length + 5 && c.startsWith(p)) {
+        final n = int.tryParse(c.substring(p.length));
+        if (n != null && n > max) max = n;
+      }
     }
+    return max + 1;
   }
 }

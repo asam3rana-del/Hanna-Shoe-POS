@@ -87,14 +87,72 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
     final c = double.tryParse(cost.text.trim());
     final s = double.tryParse(sale.text.trim());
     final r = double.tryParse(reorder.text.trim());
-    cost.dispose();
-    sale.dispose();
-    reorder.dispose();
+    // Controllers dispose nahi: dialog band hone ki animation abhi inhein istemal kar rahi hoti hai.
     if (ok != true) return;
     final n = await ShoeRepository.instance.updatePrices(a, cost: c, salePrice: s, reorderLevel: r);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Loc.t('$n items updated', '$n آئٹم اپڈیٹ'))));
     _load();
+  }
+
+  Future<void> _editInfo(ShoeArticle a) async {
+    final art = TextEditingController(text: a.article);
+    final brand = TextEditingController(text: a.brand);
+    final cat = TextEditingController(text: a.category);
+    var gender = a.gender.isEmpty ? ShoeGender.gents : a.gender;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(Loc.t('Article details', 'آرٹیکل کی تفصیل')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(
+                  controller: art,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(labelText: Loc.t('Article no. / name', 'آرٹیکل نمبر / نام'))),
+              TextField(
+                  controller: brand,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(labelText: Loc.t('Brand', 'برانڈ'))),
+              TextField(
+                  controller: cat,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(labelText: Loc.t('Type / category', 'قسم'))),
+              const SizedBox(height: 10),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final g in ShoeGender.all)
+                  ChoiceChip(
+                    label: Text(Loc.t(g, ShoeGender.urdu(g))),
+                    selected: gender == g,
+                    onSelected: (_) => setD(() => gender = g),
+                  ),
+              ]),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Save', 'محفوظ کریں'))),
+          ],
+        ),
+      ),
+    );
+    final name = art.text.trim(), b = brand.text.trim(), c = cat.text.trim();
+    // Controllers dispose nahi: dialog band hone ki animation abhi inhein istemal kar rahi hoti hai.
+    if (ok != true || !mounted) return;
+    try {
+      final n = await ShoeRepository.instance.updateArticleInfo(a, article: name, brand: b, gender: gender, category: c);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Loc.t('$n items updated', '$n آئٹم اپڈیٹ'))));
+      final key = shoeArticleKey(name, b);
+      if (key != widget.articleKey) {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => ShoeArticleScreen(articleKey: key)));
+      } else {
+        _load();
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
   }
 
   @override
@@ -118,10 +176,12 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
               PopupMenuButton<String>(
                 onSelected: (v) {
                   if (v == 'rate') _editPrices(a);
+                  if (v == 'info') _editInfo(a);
                   if (v == 'add') _push(ShoeArticleFormScreen(existing: a));
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 'rate', child: Text(Loc.t('Rate for all sizes', 'سب سائز کا ریٹ'))),
+                  PopupMenuItem(value: 'info', child: Text(Loc.t('Edit name / brand / type', 'نام / برانڈ / قسم تبدیل کریں'))),
                   PopupMenuItem(value: 'add', child: Text(Loc.t('Add sizes / colors', 'سائز / رنگ شامل کریں'))),
                 ],
               ),
