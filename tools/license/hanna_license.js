@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Hanna Bakery POS — license key generator (developer ke computer par chalayein, kabhi customer ko na dein).
+// Hanna Shoe POS — license key generator (developer ke computer par chalayein, kabhi customer ko na dein).
 // Koi npm package nahi chahiye (Node 16+ ka built-in crypto).
 //
-//   node hanna_license.js genkey [--out hanna_bakery_license_private.key]
+//   node hanna_license.js genkey [--out hanna_shoe_license_private.key]
 //       Naya key pair. Private key file bana kar public key print karta hai — wo public key
 //       lib/license/license_keys.dart mein `licensePublicKeyB64` par lagayein. (Sirf ek dafa; key badli to
 //       purane saare license bekaar ho jate hain.)
 //
-//   node hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Bakers" [--days 365 | --until 2027-12-31 | --lifetime]
-//                               [--plan pro] [--key hanna_bakery_license_private.key]
+//   node hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" [--days 365 | --until 2027-12-31 | --lifetime]
+//                               [--plan pro] [--key hanna_shoe_license_private.key]
 //       Customer ka Device ID (app ki License screen par) se license key banata hai. Key customer ko WhatsApp karein.
 //       Har key licenses_issued.csv mein bhi likhi jati hai (record).
 'use strict';
@@ -16,7 +16,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const PREFIX = 'HBK1';
+const PREFIX = 'HSH1';
 const PKCS8_ED25519 = Buffer.from('302e020100300506032b657004220420', 'hex');
 
 function arg(name, def) {
@@ -35,7 +35,7 @@ function die(msg) {
 }
 
 function genkey() {
-  const out = arg('out', 'hanna_bakery_license_private.key');
+  const out = arg('out', 'hanna_shoe_license_private.key');
   if (fs.existsSync(out)) die(out + ' pehle se maujood hai — purani key mat mitayein (warna purane license bekaar).');
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
   const raw = privateKey.export({ format: 'der', type: 'pkcs8' }).subarray(16);
@@ -47,7 +47,7 @@ function genkey() {
 }
 
 function issue() {
-  const keyFile = arg('key', 'hanna_bakery_license_private.key');
+  const keyFile = arg('key', 'hanna_shoe_license_private.key');
   if (!fs.existsSync(keyFile)) die('Private key file nahi mili: ' + keyFile);
   const device = arg('device');
   const shop = arg('shop', '');

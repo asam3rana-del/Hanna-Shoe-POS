@@ -1,28 +1,38 @@
-# Hanna Bakery POS (Flutter) — Hanna Solutions
+# Hanna Shoe POS (Flutter) — Hanna Solutions
 
-Bakery ka executive POS: Android + iPad/iOS + Windows. Hanna Software Series ki **alag app**:
-Android / iOS `com.hannasolutions.bakery`, Windows data `%APPDATA%\Hanna Solutions\Hanna Bakery POS`,
-installer `HannaBakeryPOS-Setup-<version>.exe` (apna AppId). Series ki baqi apps ke saath ek hi phone / PC par chal sakti hai.
+Shoe store (joota dukaan / "shoe point") ka executive POS: Android + iPad/iOS + Windows. Hanna Software Series ki **alag app**:
+Android / iOS `com.hannasolutions.shoes`, Windows data `%APPDATA%\Hanna Solutions\Hanna Shoe POS`,
+installer `HannaShoePOS-Setup-<version>.exe` (apna AppId). Series ki baqi apps ke saath ek hi phone / PC par chal sakti hai.
+Base: Hanna Bakery POS (bakery ke orders / production / wastage hata kar shoe modules).
 
-## Bakery modules
-- **Cake / custom orders:** advance, delivery date + waqt, pickup / home delivery, baqi wusooli, cancel (advance wapsi =
-  expense), slip print, WhatsApp par slip aur "order tayyar hai" paigham, aaj / kal ki notification.
-- **Production & recipes:** batch se kacha maal minus, tayyar maal plus (Stock History mein), kache maal ki laagat se
-  tayyar item ki **cost khud update** (weighted average) taake munafa sahi aaye.
-- **Wastage:** baasi / kharab / jala / bacha maal — stock kam, aaj / 7 din / mahine ka nuqsan (cost par).
-- Sale (weight se bhi), purchase, stock, parties (khata), expenses, workers, day book, reports, backup, cloud sync, printer.
+## Shoe modules
+- **Shoe Articles:** ek form mein article (maslan "Bata 821"), brand, Gents / Ladies / Kids, qism, colors, size run
+  (6–11, 39–44 … ek tap) aur har color x size ka opening stock. Har khana alag item banta hai (apna barcode `S…`),
+  is liye Sale, Purchase, Return, Stock, cloud Sync aur Backup sab pehle jaise chalte hain.
+- **Size x color chart:** article kholte hi har size / color ke pairs (laal = khatam, peela = kam); khana dabayein to
+  barcode, sticker, item edit. Saare sizes ka rate ek saath; baad mein naye size / color.
+- **Size Stock Report:** kaunse article ke kaunse size mangwane hain, aur har size ke kul pairs (Gents / Ladies / Kids).
+- **Barcode stickers:** 50x25 / 38x25 roll ya A4 sheet; article ke saare stock ke sticker ek tap mein.
+- **Roz subah notification:** "X size khatam" — tap par Size Stock Report.
+- Dashboard: aaj ki sale, stock mein pairs, khatam sizes; "Sizes to order" board; Shoe Store Control grid.
+- Baqi wahi: sale / return (size badalna = return + nayi sale), purchase, parties (khata), expenses, workers, day book,
+  reports, backup, cloud sync, printer, license.
 
-Tafseel: `docs/BAKERY_GUIDE.md`. License (offline, device-bound, Ed25519 + 7 din trial): `docs/LICENSE_GUIDE.md`.
+Article ki maloomat har item ke `searchTag` mein `shoe|article|color|size|gender|brand` ki shakal mein hai (cloud sync aur
+backup mein pehle se jata hai — nayi table / migration nahi). Item edit screen par ye tag band (read-only) hai.
+Code: `lib/models/shoe.dart`, `lib/db/shoe_repository.dart`, `lib/screens/shoe_*.dart`, test `test/shoe_test.dart`.
 
-## Design — "Cocoa & Mulberry" (HD premium)
-- Gehre cocoa / plum surfaces + mulberry accent (light `#A12D6C`, dark `#F08CC0`), dark mode default.
-  Error / "dena hai" ka laal orange-red rakha hai taake accent se na mile.
+License (offline, device-bound, Ed25519 + 7 din trial): `docs/LICENSE_GUIDE.md`. Is app ki **apni** key hai (prefix `HSH1`),
+Bakery wali key / license yahan nahi chalta. Private key `hanna_shoe_license_private.key` repo mein kabhi na daalein.
+
+## Design — "Espresso & Cognac" (HD premium)
+- Gehre espresso surfaces + cognac / tan leather accent (light `#A85A1E`, dark `#E9A15E`), dark mode default.
 - Rang ek jagah: `lib/theme/theme_manager.dart` (`AppPalette` light/dark, `heroTop/heroBottom`, `gold` = gehre surfaces
-  ka berry-rose accent, `onAccent`). Component theme: `lib/theme/app_theme.dart`.
-- Premium parts: `lib/widgets/bakery_premium.dart` (hero, pills, KPI tiles), `premium_header.dart`, logo `hanna_bakery_logo.dart`.
-- Dashboard: hero (aaj ki sale, aaj ke orders, order baqi, quick pills + search), Today's Bake Board, performance KPIs,
-  Bakery Control grid. PC par alag wide layout.
-- App icon (HD, series ka andaaz: mulberry + gold ring + gold H + cake): `app_icon/` (SVG master + Android / iOS PNG) aur `windows_assets/app_icon.ico`.
+  ka tan-gold accent, `onAccent`). Component theme: `lib/theme/app_theme.dart`.
+- Premium parts: `lib/widgets/shoe_premium.dart` (hero, pills, KPI tiles), `premium_header.dart`, logo + `ShoeMark`
+  `hanna_shoe_logo.dart`.
+- App icon (HD, series ka andaaz: cognac + gold ring + gold H + cream juta): `app_icon/` (SVG master + Android / iOS PNG)
+  aur `windows_assets/app_icon.ico`.
 
 ## Folder structure
 - `lib/` — app (screens, db, sync, backup, services, models, utils, widgets, theme, license, desktop)
@@ -30,7 +40,7 @@ Tafseel: `docs/BAKERY_GUIDE.md`. License (offline, device-bound, Ed25519 + 7 din
 - `firebase/` — Firestore rules / indexes (cloud sync) + `rules-tests/`
 - `tools/` — `android_fix.sh` (CI: Android native hissa, signing), `license/` (license key generator), `import_zip.sh`,
   `check_root.sh`, `make_legacy_fixtures.py`, privacy / rules deploy scripts
-- `docs/` — bakery guide, license, setup, cloud sync, device roles, backup, expiry, app rules
+- `docs/` — license, setup, cloud sync, device roles, backup, expiry, app rules
 - `web_public/` — privacy policy page
 - `.github/workflows/` — `build.yml` (analyze + test, Android APK/AAB, iOS, Windows exe), `import-zip.yml`, `firebase-rules-test.yml`
 
@@ -43,9 +53,9 @@ Tafseel: `docs/BAKERY_GUIDE.md`. License (offline, device-bound, Ed25519 + 7 din
 - `pubspec.lock` repo mein hai; CI lock check karta hai.
 
 ## Windows (PC)
-- Artifact: `HannaBakeryPOS-Setup-<version>.exe` (installer) aur `Hanna-Bakery-POS-windows.zip` (portable).
+- Artifact: `HannaShoePOS-Setup-<version>.exe` (installer) aur `Hanna-Shoe-POS-windows.zip` (portable).
 - VC++ runtime bundle, Windows 10/11 64-bit, admin ki zaroorat nahi, ek waqt mein ek hi app (DB mehfooz).
-- Data `%APPDATA%\Hanna Solutions\Hanna Bakery POS` — uninstall / update par nahi mitta; naam **kabhi na badlein**.
+- Data `%APPDATA%\Hanna Solutions\Hanna Shoe POS` — uninstall / update par nahi mitta; naam **kabhi na badlein**.
 - PC par: sidebar menu, text size (Ctrl + / −), shortcuts (F1). Bluetooth printer / notifications / background sync nahi.
 
 ## Code zip se update

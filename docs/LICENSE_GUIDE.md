@@ -1,4 +1,4 @@
-# License — Hanna Bakery POS
+# License — Hanna Shoe POS
 
 Offline license: internet ki zaroorat nahi. Har install ka apna **Device ID** hota hai; us ID ki key sirf
 usi device par chalti hai. Key Ed25519 se sign hoti hai — app ke andar sirf PUBLIC key hai, is liye koi
@@ -13,14 +13,14 @@ app khol kar bhi naya license nahi bana sakta.
    par roz ek yaad dihani.
 
 ## Key banana (aap ke computer par)
-Private key file: `hanna_bakery_license_private.key` (alag se di gayi hai — repo mein NAHI).
+Private key file: `hanna_shoe_license_private.key` (alag se di gayi hai — repo mein NAHI).
 Isay `tools/license/` ke saath ek hi folder mein rakhein, ya `--key <path>` dein.
 
 Node (koi package nahi chahiye):
 ```
-node tools/license/hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Bakers" --days 365
-node tools/license/hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Bakers" --until 2027-12-31
-node tools/license/hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Bakers" --lifetime
+node tools/license/hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" --days 365
+node tools/license/hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" --until 2027-12-31
+node tools/license/hanna_license.js issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" --lifetime
 ```
 Python (`pip install cryptography`): `python tools/license/hanna_license.py issue ...` (same options).
 
@@ -35,4 +35,4 @@ Har key `licenses_issued.csv` mein likhi jati hai (private key wale folder mein)
 - Device ID kab badalta hai: app uninstall / "Clear data" / naya phone / Windows reinstall. Tab naye ID ki key dein.
   (Data backup se restore hota hai, license nahi — license device ka hai.)
 - Phone ki date peeche ki gayi ho to app ruk jati hai ("tareekh ghalat hai") jab tak sahi date na lagayein.
-- Format: `HBK1.<payload>.<signature>` — payload mein device, shop, plan, issue date, expiry (khali = lifetime).
+- Format: `HSH1.<payload>.<signature>` — payload mein device, shop, plan, issue date, expiry (khali = lifetime).

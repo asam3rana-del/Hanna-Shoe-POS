@@ -15,7 +15,7 @@ import '../utils/loc.dart';
 import '../utils/password_hasher.dart';
 import 'dashboard_screen.dart';
 import '../theme/theme_manager.dart';
-import '../widgets/hanna_bakery_logo.dart';
+import '../widgets/hanna_shoe_logo.dart';
 
 /// Mirrors LoginActivity.kt (password + "none" login method + pehli dafa admin setup).
 /// Login methods: password, none, fingerprint, both (local_auth), otp (Firebase Phone Auth — `lib/services/otp_login.dart`).
@@ -568,9 +568,9 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const HannaBakeryLogo(size: 88, glow: true),
+                  const HannaShoeLogo(size: 88, glow: true),
                   const SizedBox(height: 18),
-                  const Text('HANNA BAKERY',
+                  const Text('HANNA SHOES',
                       style: TextStyle(color: ThemeManager.cream, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 4)),
                   const SizedBox(height: 6),
                   Text(_setupMode ? Loc.t('FIRST-TIME SETUP', 'پہلی دفعہ سیٹ اپ') : 'EXECUTIVE POINT OF SALE',

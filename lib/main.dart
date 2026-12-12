@@ -74,7 +74,7 @@ void main() async {
   SyncWorker.instance.schedulePeriodic();
   // Android: minimize / back ke baad bhi sync na ruke (foreground service). Fail ho to app chalti rahe.
   unawaited(SyncKeepAlive.start());
-  // Roz ki cake-order notification: app khulte hi check; tap par Cake Orders screen.
+  // Roz ki "sizes khatam" notification: app khulte hi check; tap par Size Stock Report.
   try {
     await DueAlertService.init(withTap: true);
     unawaited(DueAlertService.checkAndNotify());
@@ -124,7 +124,7 @@ class AhDeveloperApp extends StatelessWidget {
           // Demo on/off par bhi poora tree naya (kisi screen mein doosri dukaan ka purana data na reh jaye).
           // License activate / expire par bhi poori app nayi (gate screen <-> app).
           key: ValueKey('$lang-$dark-$demo-$licensed'),
-          title: demo ? 'Hanna Bakery POS (DEMO)' : 'Hanna Bakery POS',
+          title: demo ? 'Hanna Shoe POS (DEMO)' : 'Hanna Shoe POS',
           debugShowCheckedModeBanner: false,
           theme: _buildTheme(p, dark),
           // Desktop: mouse se bhi drag-scroll (touch-screen POS jaisa).

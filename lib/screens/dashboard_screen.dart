@@ -22,13 +22,15 @@ import '../widgets/role_guard.dart';
 import 'backup_export_screen.dart';
 import '../license/license_screen.dart';
 import '../license/license_service.dart';
-import 'bakery_orders_screen.dart';
-import 'production_screen.dart';
-import 'wastage_screen.dart';
-import '../db/bakery_order_repository.dart';
-import '../db/production_repository.dart';
-import '../db/wastage_repository.dart';
-import '../widgets/bakery_premium.dart';
+import 'label_print_screen.dart';
+import 'shoe_article_form_screen.dart';
+import 'shoe_article_screen.dart';
+import 'shoe_articles_screen.dart';
+import 'shoe_size_report_screen.dart';
+import '../db/shoe_repository.dart';
+import '../models/shoe.dart';
+import '../widgets/hanna_shoe_logo.dart';
+import '../widgets/shoe_premium.dart';
 import 'daily_bills_screen.dart';
 import 'day_book_screen.dart';
 import 'item_search_screen.dart';
@@ -77,7 +79,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const _partyRed = Color(0xFFD32F4A);
   static const _partyRedBg = Color(0xFFFCEBEB);
 
-  static const _defaultShopName = 'Hanna Bakery';
+  static const _defaultShopName = 'Hanna Shoes';
 
   AppPalette get _p => ThemeManager.palette;
 
@@ -95,13 +97,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   double _toGet = 0;
   double _toGive = 0;
-  BakeryOrderCounts _orders = const BakeryOrderCounts(); // aaj / kal ke cake orders
-  List<BakeryOrder> _next = const []; // agle khule orders (Bake Board)
+  List<ShoeArticle> _articles = const []; // saare shoe articles (pairs, khatam sizes, Restock Board)
   DashboardTotals? _today; // aaj ki sale (+ admin ko profit)
-  double _wasteToday = 0; // aaj ka wastage nuqsan (cost)
-  int _bakedToday = 0; // aaj ki production entries
   int _pending = 0;
   String _shopName = '';
+
+  /// Jin articles mein koi size khatam / kam hai (Restock Board), sab se zyada khatam pehle.
+  List<ShoeArticle> get _restock => _articles.where((a) => a.outOfStock.isNotEmpty || a.low.isNotEmpty).toList()
+    ..sort((a, b) => b.outOfStock.length.compareTo(a.outOfStock.length));
+  double get _pairs => _articles.fold(0.0, (a, x) => a + x.totalPairs);
+  int get _sizesOut => _articles.fold(0, (a, x) => a + x.outOfStock.length);
+  double get _stockValue => _articles.fold(0.0, (a, x) => a + x.stockValue);
   bool _syncing = false;
 
   @override
@@ -154,7 +160,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           TextButton(
             onPressed: () async {
-              await Share.share(text, subject: 'Hanna Bakery POS Crash Log');
+              await Share.share(text, subject: 'Hanna Shoe POS Crash Log');
               await CrashHandler.clearLastCrash();
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
@@ -202,28 +208,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ({double toGet, double toGive})? party;
     int? pending;
     String? shop;
-    BakeryOrderCounts? orders;
-    List<BakeryOrder>? next;
+    List<ShoeArticle>? articles;
     DashboardTotals? today;
-    double? waste;
-    int? baked;
-    // Bakery hisse ka masla baqi dashboard ko na rokay: alag try, error toast nahi.
+    // Shoe hisse ka masla baqi dashboard ko na rokay: alag try, error toast nahi.
     try {
-      final open = await BakeryOrderRepository.instance.open();
-      orders = countOrders(open, DateTime.now());
-      next = open.take(12).toList();
+      articles = await ShoeRepository.instance.articles();
     } catch (_) {}
     try {
       today = await repo.todayTotals();
-    } catch (_) {}
-    try {
-      final n = DateTime.now();
-      final from = DateTime(n.year, n.month, n.day);
-      final to = DateTime(n.year, n.month, n.day + 1);
-      if (Session.isAdminOrManager) {
-        waste = (await WastageRepository.instance.between(from, to)).fold<double>(0, (a, r) => a + r.loss);
-        baked = (await ProductionRepository.instance.log(from, to)).length;
-      }
     } catch (_) {}
     try {
       party = await repo.partyTotalsNow();
@@ -248,11 +240,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
       if (pending != null) _pending = pending;
       if (shop != null) _shopName = shop;
-      if (orders != null) _orders = orders;
-      if (next != null) _next = next;
+      if (articles != null) _articles = articles;
       if (today != null) _today = today;
-      if (waste != null) _wasteToday = waste;
-      if (baked != null) _bakedToday = baked;
     });
     if (error != null) _toast(error);
   }
@@ -525,18 +514,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _Action('Payment\nMade', 'ادائیگی\nادا', 'Money paid to a supplier', 'سپلائر کو رقم ادا', Icons.north_east, p.flatCoralBg,
             p.flatCoralFg,
             onTap: () => _quickPayment(forCustomer: false)),
-      // Bakery: cake / custom orders (advance + delivery date). Badge = aaj ki delivery + der wale.
-      _Action('Cake Orders', 'کیک آرڈرز', 'Bookings, advance & delivery', 'بکنگ، ایڈوانس اور ڈیلیوری', Icons.cake_outlined,
+      // Shoes: article = size x color chart. Badge = khatam sizes.
+      _Action('Shoe Articles', 'جوتوں کے آرٹیکل', 'Sizes, colors & stock chart', 'سائز، رنگ اور سٹاک چارٹ', Icons.grid_view_outlined,
           p.flatPinkBg, p.flatPinkFg,
-          open: () => const BakeryOrdersScreen(), badge: _orders.dueToday + _orders.late),
-      if (_am.contains(role))
-        _Action('Production', 'پروڈکشن', 'Recipes & daily baking', 'ریسپی اور روزانہ تیاری', Icons.bakery_dining_outlined,
-            p.flatAmberBg, p.flatAmberFg,
-            open: () => const ProductionScreen()),
-      if (_am.contains(role))
-        _Action('Wastage', 'ویسٹیج', 'Stale / damaged goods & loss', 'باسی / خراب مال اور نقصان', Icons.delete_sweep_outlined,
-            _partyRedBg, _partyRed,
-            open: () => const WastageScreen()),
+          open: () => const ShoeArticlesScreen(), badge: _sizesOut),
+      _Action('Size Stock', 'سائز سٹاک', 'Sizes to order, pairs per size', 'منگوانے والے سائز، سائز وار جوڑے', Icons.straighten,
+          p.flatAmberBg, p.flatAmberFg,
+          open: () => const ShoeSizeReportScreen()),
+      _Action('Barcode\nStickers', 'بارکوڈ\nاسٹیکر', 'Print size labels', 'سائز لیبل پرنٹ', Icons.qr_code_2, p.flatBlueBg,
+          p.flatBlueFg,
+          open: () => const LabelPrintScreen()),
       _Action('Customers &\nSuppliers', 'گاہک اور\nسپلائر', 'Manage ledgers & dues', 'کھاتے اور بقایا', Icons.people_outline, p.flatPinkBg,
           p.flatPinkFg,
           open: () => const PartyDashboardScreen()),
@@ -579,13 +566,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (_query.isNotEmpty) _unifiedResults(p),
-                if (_next.isNotEmpty) ...[
-                  _bakeBoardTitle(),
-                  _deliveryStrip(p),
+                if (_restock.isNotEmpty) ...[
+                  _boardTitle(),
+                  _restockStrip(p),
                 ],
                 PremiumSection(Loc.t("TODAY'S PERFORMANCE", 'آج کی کارکردگی')),
                 _kpis(p, cols),
-                PremiumSection(Loc.t('BAKERY CONTROL', 'بیکری کنٹرول')),
+                PremiumSection(Loc.t('SHOE STORE CONTROL', 'شوز اسٹور کنٹرول')),
                 _grid(_quickActions(p), cols, p),
                 if (_pending > 0) _syncPendingLabel(),
               ]),
@@ -598,8 +585,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // ------------------------------------------------------------ PC (Windows) layout
 
-  /// PC: upar bara hero (dukaan, search, aaj ke figures, gold CTAs); neeche baayen KPIs + Bakery Control grid,
-  /// daayen Bake Board (agle orders). Data / actions wahi jo phone par — sirf tarteeb alag.
+  /// PC: upar bara hero (dukaan, search, aaj ke figures, gold CTAs); neeche baayen KPIs + Shoe Store Control grid,
+  /// daayen Restock Board (khatam sizes). Data / actions wahi jo phone par — sirf tarteeb alag.
   Widget _desktop(AppPalette p, MediaQueryData mq) {
     final w = mq.size.width;
     final sideW = w >= 1250 ? 380.0 : 330.0;
@@ -625,7 +612,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     if (_query.isNotEmpty) _unifiedResults(p),
                     PremiumSection(Loc.t("TODAY'S PERFORMANCE", 'آج کی کارکردگی')),
                     _kpis(p, cols >= 5 ? 3 : 2),
-                    PremiumSection(Loc.t('BAKERY CONTROL', 'بیکری کنٹرول')),
+                    PremiumSection(Loc.t('SHOE STORE CONTROL', 'شوز اسٹور کنٹرول')),
                     // Text size (Ctrl +) ke saath card bhi lamba — 100% par phone jitna (146).
                     _grid(_quickActions(p), cols, p, extent: 50 + 96 * mq.textScaler.scale(1)),
                   ]),
@@ -634,12 +621,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(
                   width: sideW,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _bakeBoardTitle(),
-                    if (_next.isEmpty)
+                    _boardTitle(),
+                    if (_restock.isEmpty)
                       _emptyBoard(p)
                     else
-                      for (final o in _next.take(8))
-                        Padding(padding: const EdgeInsets.only(bottom: 10), child: _deliveryCard(p, o, width: null)),
+                      for (final a in _restock.take(8))
+                        Padding(padding: const EdgeInsets.only(bottom: 10), child: _restockCard(p, a, width: null)),
                     if (_pending > 0) _syncPendingLabel(),
                   ]),
                 ),
@@ -714,46 +701,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(
               color: ThemeManager.cream, fontSize: wide ? 26 : 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
       const SizedBox(height: 3),
-      Text('$date   •   ${Loc.t('BAKERY POS', 'بیکری POS')}',
+      Text('$date   •   ${Loc.t('SHOE POS', 'شوز POS')}',
           style: TextStyle(color: ThemeManager.cream.withValues(alpha: 0.55), fontSize: 12, letterSpacing: 0.4)),
     ]);
 
-    final dueNow = _orders.late + _orders.dueToday;
     final figures = Row(children: [
       Expanded(child: HeroFigure(value: _rs(_today?.sale ?? 0), label: Loc.t("Today's sale", 'آج کی سیل'), accent: true)),
-      Expanded(
-        child: HeroFigure(
-          value: '$dueNow',
-          label: _orders.late > 0
-              ? Loc.t('Orders due (${_orders.late} late)', 'آرڈرز (${_orders.late} لیٹ)')
-              : Loc.t('Orders due today', 'آج کے آرڈرز'),
-        ),
-      ),
-      Expanded(child: HeroFigure(value: _rs(_orders.balanceDue), label: Loc.t('Order balance', 'آرڈر باقی'))),
+      Expanded(child: HeroFigure(value: _n(_pairs), label: Loc.t('Pairs in stock', 'سٹاک میں جوڑے'))),
+      Expanded(child: HeroFigure(value: '$_sizesOut', label: Loc.t('Sizes finished', 'ختم سائز'))),
     ]);
 
     final pills = Wrap(spacing: 10, runSpacing: 10, children: [
       GoldPill(icon: Icons.point_of_sale, label: Loc.t('New Sale', 'نئی سیل'), onTap: () => _push(const SaleScreen())),
+      if (Session.isAdmin)
+        GoldPill(
+            icon: Icons.add_box_outlined,
+            label: Loc.t('New Article', 'نیا آرٹیکل'),
+            onTap: () => _push(const ShoeArticleFormScreen())),
       GoldPill(
-          icon: Icons.cake_outlined,
-          label: Loc.t('Cake Order', 'کیک آرڈر'),
-          onTap: () => _push(const BakeryOrderFormScreen())),
-      if (_am.contains(Session.role))
-        GoldPill(
-            icon: Icons.bakery_dining_outlined,
-            label: Loc.t('Bake', 'تیاری'),
-            outlined: true,
-            onTap: () => _push(const ProductionScreen())),
-      if (_am.contains(Session.role))
-        GoldPill(
-            icon: Icons.delete_sweep_outlined,
-            label: Loc.t('Wastage', 'ویسٹیج'),
-            outlined: true,
-            onTap: () => _push(const WastageScreen())),
+          icon: Icons.qr_code_2,
+          label: Loc.t('Stickers', 'اسٹیکر'),
+          outlined: true,
+          onTap: () => _push(const LabelPrintScreen())),
+      GoldPill(
+          icon: Icons.straighten,
+          label: Loc.t('Sizes', 'سائز'),
+          outlined: true,
+          onTap: () => _push(const ShoeSizeReportScreen())),
     ]);
 
     if (wide) {
-      return BakeryHero(
+      return ShoeHero(
         padding: const EdgeInsets.fromLTRB(26, 22, 26, 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -774,7 +752,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ]),
       );
     }
-    return BakeryHero(
+    return ShoeHero(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [controls, const Spacer(), roleChip]),
         const SizedBox(height: 18),
@@ -789,13 +767,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ------------------------------------------------------------ bake board (agle orders)
+  // ------------------------------------------------------------ restock board (khatam / kam sizes)
 
-  Widget _bakeBoardTitle() => PremiumSection(
-        Loc.t("TODAY'S BAKE BOARD", 'آج کا بیک بورڈ'),
+  String _n(double v) => v == v.roundToDouble() ? _money.format(v.round()) : v.toStringAsFixed(1);
+
+  Widget _boardTitle() => PremiumSection(
+        Loc.t('SIZES TO ORDER', 'منگوانے والے سائز'),
         trailing: TextButton(
-          onPressed: () => _push(const BakeryOrdersScreen()),
-          child: Text(Loc.t('All orders', 'سب آرڈرز')),
+          onPressed: () => _push(const ShoeSizeReportScreen()),
+          child: Text(Loc.t('Full list', 'پوری لسٹ')),
         ),
       );
 
@@ -804,35 +784,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
         decoration: BoxDecoration(
             color: p.cardWhite, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.border)),
         child: Row(children: [
-          Icon(Icons.cake_outlined, color: p.textMuted),
+          Icon(Icons.verified_outlined, color: p.textMuted),
           const SizedBox(width: 12),
-          Expanded(child: Text(Loc.t('No open cake orders', 'کوئی کھلا کیک آرڈر نہیں'), style: TextStyle(color: p.textMuted))),
+          Expanded(
+              child: Text(
+                  _articles.isEmpty
+                      ? Loc.t('No shoe articles yet — add one from Shoe Articles', 'ابھی کوئی آرٹیکل نہیں — Shoe Articles سے بنائیں')
+                      : Loc.t('All sizes in stock', 'سب سائز موجود ہیں'),
+                  style: TextStyle(color: p.textMuted))),
         ]),
       );
 
-  Widget _deliveryStrip(AppPalette p) => SizedBox(
+  Widget _restockStrip(AppPalette p) => SizedBox(
         height: 150,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          itemCount: _next.length,
+          itemCount: _restock.length > 12 ? 12 : _restock.length,
           separatorBuilder: (_, __) => const SizedBox(width: 10),
-          itemBuilder: (_, i) => _deliveryCard(p, _next[i], width: 236),
+          itemBuilder: (_, i) => _restockCard(p, _restock[i], width: 236),
         ),
       );
 
-  /// Ek order: waqt chip (gold), status, customer, item, baqi raqam.
-  Widget _deliveryCard(AppPalette p, BakeryOrder o, {double? width}) {
-    final now = DateTime.now();
-    final t = o.deliveryTime;
-    final today = DateTime(now.year, now.month, now.day);
-    final late = t.isBefore(now);
-    final day = late
-        ? Loc.t('LATE', 'لیٹ')
-        : (t.isBefore(today.add(const Duration(days: 1)))
-            ? Loc.t('TODAY', 'آج')
-            : (t.isBefore(today.add(const Duration(days: 2))) ? Loc.t('TOMORROW', 'کل') : DateFormat('d MMM').format(t)));
-    final ready = o.status == BakeryOrderStatus.ready;
-    final accent = late ? p.red : (ready ? p.flatTealFg : p.teal);
+  /// Ek article: naam, khatam (laal) aur kam (peela) sizes, kul pairs.
+  Widget _restockCard(AppPalette p, ShoeArticle a, {double? width}) {
+    final out = ({for (final v in a.outOfStock) v.size}.toList()..sort(compareSizes));
+    final low = ({for (final v in a.low) v.size}.difference(out.toSet()).toList()..sort(compareSizes));
     return SizedBox(
       width: width,
       height: 150,
@@ -840,47 +816,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
         color: p.cardWhite,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: late ? p.red.withValues(alpha: 0.5) : p.border),
+          side: BorderSide(color: out.isNotEmpty ? p.red.withValues(alpha: 0.5) : p.border),
         ),
         child: InkWell(
           customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          onTap: () => _push(const BakeryOrdersScreen()),
+          onTap: () => _push(ShoeArticleScreen(articleKey: a.key)),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-                  child: Text('$day  ${DateFormat('h:mm a').format(t)}',
-                      style: TextStyle(color: accent, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.3)),
+                  decoration: BoxDecoration(
+                      color: (out.isNotEmpty ? p.red : p.amber).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Text(
+                      out.isNotEmpty
+                          ? Loc.t('${out.length} FINISHED', '${out.length} ختم')
+                          : Loc.t('${low.length} LOW', '${low.length} کم'),
+                      style: TextStyle(
+                          color: out.isNotEmpty ? p.red : p.amber,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.3)),
                 ),
                 const Spacer(),
-                Icon(ready ? Icons.check_circle : (o.homeDelivery ? Icons.delivery_dining : Icons.storefront_outlined),
-                    size: 18, color: ready ? p.flatTealFg : p.textMuted),
+                ShoeMark(size: 20, color: p.textMuted),
               ]),
               const SizedBox(height: 10),
-              Text(o.customerName,
+              Text(a.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: p.textDark)),
               const SizedBox(height: 2),
               Text(
-                [o.item, if (o.weight > 0) '${o.weight == o.weight.roundToDouble() ? o.weight.round() : o.weight} ${o.weightUnit}']
-                    .join(' • '),
-                maxLines: 1,
+                [
+                  if (out.isNotEmpty) '${Loc.t('Out', 'ختم')}: ${out.join(', ')}',
+                  if (low.isNotEmpty) '${Loc.t('Low', 'کم')}: ${low.join(', ')}',
+                ].join('  •  '),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12.5, color: p.textMuted),
               ),
               const Spacer(),
               Row(children: [
-                Text(o.number, style: TextStyle(fontSize: 11, color: p.textMuted, fontWeight: FontWeight.w700)),
+                Text(a.category.isEmpty ? Loc.t(a.gender, ShoeGender.urdu(a.gender)) : a.category,
+                    style: TextStyle(fontSize: 11, color: p.textMuted, fontWeight: FontWeight.w700)),
                 const Spacer(),
-                Text(
-                  o.balance > 0 ? '${Loc.t('Due', 'باقی')} ${_rs(o.balance)}' : Loc.t('PAID', 'ادا شدہ'),
-                  style: TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w900, color: o.balance > 0 ? p.red : p.flatTealFg),
-                ),
+                Text('${_n(a.totalPairs)} ${Loc.t('pairs', 'جوڑے')}',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: p.teal)),
               ]),
             ]),
           ),
@@ -910,13 +894,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onTap: () => _push(const PartyDashboardScreen()),
       ),
       KpiTile(
-        icon: Icons.cake_outlined,
-        label: Loc.t('Open cake orders', 'کھلے کیک آرڈرز'),
-        value: '${_orders.open}',
-        hint: Loc.t('${_orders.ready} ready • ${_orders.dueTomorrow} tomorrow', '${_orders.ready} تیار • ${_orders.dueTomorrow} کل'),
+        icon: Icons.grid_view_outlined,
+        label: Loc.t('Pairs in stock', 'سٹاک میں جوڑے'),
+        value: _n(_pairs),
+        hint: Loc.t('${_articles.length} articles', '${_articles.length} آرٹیکل'),
         color: p.flatPinkFg,
         soft: p.flatPinkBg,
-        onTap: () => _push(const BakeryOrdersScreen()),
+        onTap: () => _push(const ShoeArticlesScreen()),
       ),
       if (_today?.profit != null)
         KpiTile(
@@ -929,24 +913,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       if (_am.contains(Session.role))
         KpiTile(
-          icon: Icons.bakery_dining_outlined,
-          label: Loc.t('Baked today', 'آج تیار ہوا'),
-          value: '$_bakedToday',
-          hint: Loc.t('production entries', 'پروڈکشن اندراج'),
+          icon: Icons.inventory_2_outlined,
+          label: Loc.t('Shoe stock value', 'جوتوں کے سٹاک کی مالیت'),
+          value: _rs(_stockValue),
+          hint: Loc.t('at cost', 'لاگت پر'),
           color: p.flatAmberFg,
           soft: p.flatAmberBg,
-          onTap: () => _push(const ProductionScreen()),
+          onTap: () => _push(const ShoeArticlesScreen()),
         ),
-      if (_am.contains(Session.role))
-        KpiTile(
-          icon: Icons.delete_sweep_outlined,
-          label: Loc.t('Wastage today', 'آج کا ویسٹیج'),
-          value: _rs(_wasteToday),
-          hint: Loc.t('loss at cost', 'لاگت پر نقصان'),
-          color: p.red,
-          soft: p.flatCoralBg,
-          onTap: () => _push(const WastageScreen()),
-        ),
+      KpiTile(
+        icon: Icons.straighten,
+        label: Loc.t('Sizes finished', 'ختم سائز'),
+        value: '$_sizesOut',
+        hint: Loc.t('${_restock.length} articles to restock', '${_restock.length} آرٹیکل منگوانے ہیں'),
+        color: p.red,
+        soft: p.flatCoralBg,
+        onTap: () => _push(const ShoeSizeReportScreen()),
+      ),
     ];
     return LayoutBuilder(builder: (context, c) {
       final n = cols < 2 ? 2 : (cols > 3 ? 3 : cols);
@@ -1182,7 +1165,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// Bakery Control tile: rang wala icon (gol chokor), naam, chhoti tafseel, gold teer.
+  /// Shoe Store Control tile: rang wala icon (gol chokor), naam, chhoti tafseel, gold teer.
   Widget _actionCard(_Action a, AppPalette p) {
     final comingSoon = a.open == null && a.onTap == null;
     return Material(

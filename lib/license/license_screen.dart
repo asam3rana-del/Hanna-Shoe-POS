@@ -7,8 +7,8 @@ import '../app_info.dart';
 import '../screens/about_screen.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
-import '../widgets/bakery_premium.dart';
-import '../widgets/hanna_bakery_logo.dart';
+import '../widgets/shoe_premium.dart';
+import '../widgets/hanna_shoe_logo.dart';
 import 'license_service.dart';
 
 /// Haalat ka rang, icon, sarkhi aur tafseel (License screen, Settings panel aur yaad dihani — sab ek jagah se).
@@ -187,7 +187,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                   return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
                     if (widget.gate) ...[
                       const SizedBox(height: 8),
-                      const Center(child: HannaBakeryLogo(size: 84, glow: true)),
+                      const Center(child: HannaShoeLogo(size: 84, glow: true)),
                       const SizedBox(height: 14),
                       Center(
                         child: Text(AppInfo.appName.toUpperCase(),
@@ -195,13 +195,13 @@ class _LicenseScreenState extends State<LicenseScreen> {
                       ),
                       const SizedBox(height: 4),
                       Center(
-                        child: Text(Loc.t('EXECUTIVE BAKERY POINT OF SALE', 'ایگزیکٹو بیکری پوائنٹ آف سیل'),
+                        child: Text(Loc.t('EXECUTIVE SHOE STORE POINT OF SALE', 'ایگزیکٹو شوز اسٹور پوائنٹ آف سیل'),
                             style: TextStyle(color: p.teal, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 2.2)),
                       ),
                       const SizedBox(height: 18),
                     ],
                     // Haalat
-                    BakeryHero(
+                    ShoeHero(
                       watermark: Icons.verified_user,
                       child: Row(children: [
                         Container(
@@ -293,7 +293,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                           maxLines: 5,
                           style: TextStyle(color: p.textDark, fontFamily: 'monospace', fontSize: 12.5),
                           decoration: InputDecoration(
-                            hintText: Loc.t('Paste key (starts with HBK1.)', 'کی پیسٹ کریں (HBK1. سے شروع)'),
+                            hintText: Loc.t('Paste key (starts with HSH1.)', 'کی پیسٹ کریں (HSH1. سے شروع)'),
                             filled: true,
                             fillColor: p.fieldFill,
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -418,7 +418,7 @@ class _LicenseAboutPanelState extends State<LicenseAboutPanel> {
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(children: [
-                    const HannaBakeryLogo(size: 46),
+                    const HannaShoeLogo(size: 46),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

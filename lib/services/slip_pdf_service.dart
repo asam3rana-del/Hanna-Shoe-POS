@@ -19,8 +19,8 @@ import '../utils/slip_pdf_data.dart';
 class SlipPdfService {
   SlipPdfService._();
 
-  static const _teal = PdfColor.fromInt(0xFF8E2A60); // Hanna Bakery mulberry (accent patti / headings)
-  static const _navy = PdfColor.fromInt(0xFF3A1E28); // cocoa (text / patli lakeer)
+  static const _teal = PdfColor.fromInt(0xFF8A4B1C); // Hanna Shoes cognac (accent patti / headings)
+  static const _navy = PdfColor.fromInt(0xFF3A2618); // espresso (text / patli lakeer)
   static const _line = PdfColor.fromInt(0xFFEEF0F7);
 
   static pw.Font? _urduFont;
@@ -41,7 +41,7 @@ class SlipPdfService {
   }
 
   /// Urdu ho to tasveer, warna aam pw.Text.
-  static pw.Widget _text(String t, {double size = 10, bool bold = false, int argb = 0xFF3A1E28, pw.TextAlign? align}) {
+  static pw.Widget _text(String t, {double size = 10, bool bold = false, int argb = 0xFF3A2618, pw.TextAlign? align}) {
     final img = UrduPdf.widget(t, fontSize: size, argb: argb, bold: bold);
     if (img != null) return img;
     return pw.Text(
@@ -52,7 +52,7 @@ class SlipPdfService {
   }
 
   static pw.Widget _kv(SlipKv k) {
-    final argb = k.argb ?? 0xFF3A1E28;
+    final argb = k.argb ?? 0xFF3A2618;
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 2),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -64,7 +64,7 @@ class SlipPdfService {
   }
 
   static pw.Widget _cell(String t, {required bool header, required bool right}) {
-    final child = _text(t, size: 9.5, bold: header, argb: header ? 0xFFFFFFFF : 0xFF3A1E28, align: right ? pw.TextAlign.right : pw.TextAlign.left);
+    final child = _text(t, size: 9.5, bold: header, argb: header ? 0xFFFFFFFF : 0xFF3A2618, align: right ? pw.TextAlign.right : pw.TextAlign.left);
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       child: pw.Align(alignment: right ? pw.Alignment.centerRight : pw.Alignment.centerLeft, child: child),
@@ -78,7 +78,7 @@ class SlipPdfService {
     return [
       pw.SizedBox(height: 10),
       if (b.heading != null && b.heading!.isNotEmpty)
-        pw.Padding(padding: const pw.EdgeInsets.only(bottom: 4), child: _text(b.heading!, size: 11.5, bold: true, argb: 0xFF8E2A60)),
+        pw.Padding(padding: const pw.EdgeInsets.only(bottom: 4), child: _text(b.heading!, size: 11.5, bold: true, argb: 0xFF8A4B1C)),
       if (b.hasTable)
         pw.Table(
           columnWidths: {
@@ -105,7 +105,7 @@ class SlipPdfService {
     ];
   }
 
-  static const _gold = PdfColor.fromInt(0xFFE9B6D0); // rose (header ki moti lakeer)
+  static const _gold = PdfColor.fromInt(0xFFE6C49A); // tan (header ki moti lakeer)
 
   /// Header: dukaan ka naam, malik ka naam, phone (bold, center) + sunehri/navy patli lakeerein.
   /// Header: dukaan ka naam, malik, phone (koi logo / watermark nahi — har dukaan ki apni pehchan).
@@ -146,7 +146,7 @@ class SlipPdfService {
           margin: const pw.EdgeInsets.only(bottom: 8),
           padding: const pw.EdgeInsets.symmetric(vertical: 5),
           decoration: const pw.BoxDecoration(border: pw.Border.symmetric(horizontal: pw.BorderSide(color: _teal, width: 0.8))),
-          child: pw.Center(child: _text(slipPayInfo, size: 12, bold: true, argb: 0xFF8E2A60)),
+          child: pw.Center(child: _text(slipPayInfo, size: 12, bold: true, argb: 0xFF8A4B1C)),
         ),
         if (d.footer.isNotEmpty) pw.Center(child: _text(d.footer, size: 11, bold: true, argb: 0xFF8C7A70)),
       ];

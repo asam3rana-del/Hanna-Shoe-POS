@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 
 import '../screens/backup_export_screen.dart';
 import '../screens/cash_screen.dart';
-import '../screens/bakery_orders_screen.dart';
-import '../screens/production_screen.dart';
-import '../screens/wastage_screen.dart';
+import '../screens/label_print_screen.dart';
+import '../screens/shoe_articles_screen.dart';
+import '../screens/shoe_size_report_screen.dart';
 import '../screens/daily_bills_screen.dart';
 import '../screens/day_book_screen.dart';
 import '../screens/expense_screen.dart';
@@ -22,7 +22,7 @@ import '../screens/sale_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/stock_report_screen.dart';
 import '../license/license_service.dart';
-import '../widgets/hanna_bakery_logo.dart';
+import '../widgets/hanna_shoe_logo.dart';
 import '../services/app_lock.dart';
 import '../services/permissions.dart';
 import '../services/session.dart';
@@ -175,11 +175,9 @@ class _DesktopShellState extends State<DesktopShell> {
         _NavItem('daily_bills', 'Daily Bills', 'روزانہ بلز', Icons.receipt_long_outlined, () => const DailyBillsScreen()),
       _NavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
           () => const PartyDashboardScreen()),
-      _NavItem('orders', 'Cake Orders', 'کیک آرڈرز', Icons.cake_outlined, () => const BakeryOrdersScreen()),
-      if (am.contains(role))
-        _NavItem('production', 'Production', 'پروڈکشن', Icons.bakery_dining_outlined, () => const ProductionScreen()),
-      if (am.contains(role))
-        _NavItem('wastage', 'Wastage', 'ویسٹیج', Icons.delete_sweep_outlined, () => const WastageScreen()),
+      _NavItem('articles', 'Shoe Articles', 'جوتوں کے آرٹیکل', Icons.grid_view_outlined, () => const ShoeArticlesScreen()),
+      _NavItem('sizes', 'Size Stock', 'سائز سٹاک', Icons.straighten, () => const ShoeSizeReportScreen()),
+      _NavItem('labels', 'Barcode Stickers', 'بارکوڈ اسٹیکر', Icons.qr_code_2, () => const LabelPrintScreen()),
       _NavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
       _NavItem('low_stock', 'Low Stock', 'کم اسٹاک', Icons.warning_amber_rounded,
           () => const StockReportScreen(lowStockOnly: true)),
@@ -458,8 +456,8 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback onLogout;
   final VoidCallback onHelp;
 
-  static const _bg = Color(0xFF1A0E12); // Hanna Bakery dark cocoa
-  static const _accent = Color(0xFFF29AC6); // mulberry-rose
+  static const _bg = Color(0xFF17100B); // Hanna Shoes espresso
+  static const _accent = Color(0xFFE8B06A); // tan-gold
 
   @override
   Widget build(BuildContext context) {
@@ -479,13 +477,13 @@ class _Sidebar extends StatelessWidget {
                 const SizedBox(
                   width: 38,
                   height: 38,
-                  child: HannaBakeryLogo(size: 38),
+                  child: HannaShoeLogo(size: 38),
                 ),
                 if (!collapsed) ...[
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('HANNA BAKERY',
+                      Text('HANNA SHOES',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Color(0xFFF8EFEA), fontSize: 15.5, fontWeight: FontWeight.w900, letterSpacing: 2)),
                       Text('EXECUTIVE POS',

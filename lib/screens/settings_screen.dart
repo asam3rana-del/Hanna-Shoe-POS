@@ -24,9 +24,9 @@ import '../widgets/role_guard.dart';
 import '../widgets/sync_section.dart';
 import '../sync/sync_repository.dart';
 import 'backup_export_screen.dart';
-import 'bakery_orders_screen.dart';
-import 'production_screen.dart';
-import 'wastage_screen.dart';
+import 'label_print_screen.dart';
+import 'shoe_articles_screen.dart';
+import 'shoe_size_report_screen.dart';
 import '../license/license_screen.dart';
 import 'cash_screen.dart';
 import 'expense_screen.dart';
@@ -472,12 +472,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       row(Icons.list_alt, 'Items', 'آئٹمز', const ItemsScreen()),
       if (Permissions.canAnyReport()) row(Icons.trending_up, 'Reports', 'رپورٹس', const ReportsScreen()),
       row(Icons.receipt_outlined, 'Sale', 'سیل', const SaleScreen()),
-      row(Icons.cake_outlined, 'Cake Orders', 'کیک آرڈرز', const BakeryOrdersScreen(), color: p.flatPinkFg),
-      if (Session.isAdminOrManager)
-        row(Icons.bakery_dining_outlined, 'Production & Recipes', 'پروڈکشن اور ریسپیز', const ProductionScreen(),
-            color: p.flatAmberFg),
-      if (Session.isAdminOrManager)
-        row(Icons.delete_sweep_outlined, 'Wastage', 'ویسٹیج', const WastageScreen(), color: p.red),
+      row(Icons.grid_view_outlined, 'Shoe Articles', 'جوتوں کے آرٹیکل', const ShoeArticlesScreen(), color: p.flatPinkFg),
+      row(Icons.straighten, 'Size Stock Report', 'سائز سٹاک رپورٹ', const ShoeSizeReportScreen(), color: p.flatAmberFg),
+      row(Icons.qr_code_2, 'Barcode Stickers', 'بارکوڈ اسٹیکر', const LabelPrintScreen(), color: p.navyInk),
       if (Session.isAdmin)
         row(Icons.shopping_cart_outlined, 'Purchase', 'خریداری',
             const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
@@ -500,7 +497,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: ThemeManager.palette.bg,
       appBar: AppBar(backgroundColor: ThemeManager.palette.navy, foregroundColor: Colors.white, title: Text(Loc.t('Settings', 'سیٹنگز'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        PremiumHeader(title: _headerShop, subtitle: Loc.t('BAKERY POINT OF SALE', 'بیکری پوائنٹ آف سیل')),
+        PremiumHeader(title: _headerShop, subtitle: Loc.t('SHOE STORE POINT OF SALE', 'شوز اسٹور پوائنٹ آف سیل')),
         ..._linkRows(),
         const SizedBox(height: 6),
         if (admin)

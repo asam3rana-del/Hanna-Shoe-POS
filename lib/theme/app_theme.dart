@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'theme_manager.dart';
 
-/// Hanna Bakery POS ka executive design system — poori app ek hi jagah se:
-/// dark cocoa (#2A161C) surfaces + mulberry (#A12D6C / dark mode #F08CC0) accent, gol konay, saaf borders,
-/// accent buttons, floating snackbars. (Hanna Fitness wala premium andaaz, bakery ke apne rang mein.)
+/// Hanna Shoe POS ka executive design system — poori app ek hi jagah se:
+/// espresso (#21160F) surfaces + cognac (#A85A1E / dark mode #E9A15E) accent, gol konay, saaf borders,
+/// accent buttons, floating snackbars. (Hanna Fitness wala premium andaaz, shoes ke apne (cognac leather) rang mein.)
 ///
 /// Sirf shape / rang / typography — kisi button ya field ki unchai (size) nahi badli,
 /// taa ke purani screens ka layout na toote. Jo screen apna style deti hai wo waise hi rehta hai.
 class AppTheme {
   AppTheme._();
 
-  /// Gehre surfaces ka accent (berry-rose) — naam purana.
+  /// Gehre surfaces ka accent (tan-gold) — naam purana.
   static const gold = ThemeManager.gold;
 
   static ThemeData build(AppPalette p, bool dark) {
@@ -39,7 +39,7 @@ class AppTheme {
     final r14 = BorderRadius.circular(14);
     final shape12 = RoundedRectangleBorder(borderRadius: r12);
     const btnText = TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.2);
-    // Accent button: light = gehra mulberry + safed text, dark = halka berry + gehra text.
+    // Accent button: light = gehra cognac + safed text, dark = halka tan + gehra text.
     final btnBg = p.teal;
     final btnFg = dark ? ThemeManager.onGold : Colors.white;
 

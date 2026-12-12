@@ -45,7 +45,7 @@ class SyncKeepAlive {
       }
       await FlutterForegroundTask.startService(
         serviceId: 4711,
-        notificationTitle: 'Hanna Bakery',
+        notificationTitle: 'Hanna Shoes',
         notificationText: 'Cloud sync chal raha hai',
       );
       _started = true;

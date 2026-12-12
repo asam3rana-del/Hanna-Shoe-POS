@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Hanna Bakery POS — license key generator (Python version; Node wala hanna_license.js bhi same key banata hai).
+"""Hanna Shoe POS — license key generator (Python version; Node wala hanna_license.js bhi same key banata hai).
 
     pip install cryptography
-    python hanna_license.py issue --device HB7K-2M9Q-X4TZ --shop "Ali Bakers" --days 365
-    python hanna_license.py issue --device HB7K-2M9Q-X4TZ --shop "Ali Bakers" --lifetime
+    python hanna_license.py issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" --days 365
+    python hanna_license.py issue --device HB7K-2M9Q-X4TZ --shop "Ali Shoes" --lifetime
     python hanna_license.py genkey            # sirf pehli dafa (naya key pair)
 
 Private key file kabhi customer / GitHub par na jaye.
 """
 import argparse, base64, csv, datetime, json, os, re, sys
 
-PREFIX = 'HBK1'
+PREFIX = 'HSH1'
 
 
 def b64url(b: bytes) -> str:
@@ -25,10 +25,10 @@ def main():
         sys.exit('pip install cryptography')
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
-    g = sub.add_parser('genkey'); g.add_argument('--out', default='hanna_bakery_license_private.key')
+    g = sub.add_parser('genkey'); g.add_argument('--out', default='hanna_shoe_license_private.key')
     i = sub.add_parser('issue')
     i.add_argument('--device', required=True); i.add_argument('--shop', default='')
-    i.add_argument('--plan', default='pro'); i.add_argument('--key', default='hanna_bakery_license_private.key')
+    i.add_argument('--plan', default='pro'); i.add_argument('--key', default='hanna_shoe_license_private.key')
     m = i.add_mutually_exclusive_group()
     m.add_argument('--days', type=int); m.add_argument('--until'); m.add_argument('--lifetime', action='store_true')
     a = ap.parse_args()

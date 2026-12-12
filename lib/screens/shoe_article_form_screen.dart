@@ -1,0 +1,351 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../db/shoe_repository.dart';
+import '../models/shoe.dart';
+import '../services/session.dart';
+import '../theme/theme_manager.dart';
+import '../utils/loc.dart';
+
+/// Naya article (ya maujooda article mein naye size / color): ek hi form mein article, brand, Gents/Ladies/Kids,
+/// colors, size run, rate aur har color x size ka opening stock. Har khana ek alag item (apna barcode) banta hai.
+class ShoeArticleFormScreen extends StatefulWidget {
+  const ShoeArticleFormScreen({super.key, this.existing});
+
+  /// Diya ho to: naam / brand band, sirf naye sizes / colors judte hain (purane khane nahi chhedte).
+  final ShoeArticle? existing;
+
+  @override
+  State<ShoeArticleFormScreen> createState() => _ShoeArticleFormScreenState();
+}
+
+const _categories = ['Joggers', 'Formal', 'Casual', 'Sandal', 'Chappal', 'Sneakers', 'School', 'Peshawari', 'Khussa', 'Slippers'];
+
+class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
+  final _article = TextEditingController();
+  final _brand = TextEditingController();
+  final _category = TextEditingController();
+  final _colors = TextEditingController();
+  final _sizes = TextEditingController();
+  final _cost = TextEditingController();
+  final _sale = TextEditingController();
+  final _wholesale = TextEditingController();
+  final _reorder = TextEditingController(text: '1');
+  final Map<String, TextEditingController> _cells = {};
+  String _gender = ShoeGender.gents;
+  bool _saving = false;
+
+  ShoeArticle? get _ex => widget.existing;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = _ex;
+    if (a != null) {
+      _article.text = a.article;
+      _brand.text = a.brand;
+      _category.text = a.category;
+      _gender = a.gender.isEmpty ? ShoeGender.gents : a.gender;
+      _colors.text = a.colors.where((c) => c.isNotEmpty).join(', ');
+      _sizes.text = a.sizes.join(', ');
+      _cost.text = _fmt(a.cost);
+      _sale.text = _fmt(a.salePrice);
+      _wholesale.text = _fmt(a.variants.first.product.wholesalePrice);
+      _reorder.text = _fmt(a.variants.first.product.reorderLevel);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_article, _brand, _category, _colors, _sizes, _cost, _sale, _wholesale, _reorder, ..._cells.values]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String _fmt(double v) => v <= 0 ? '' : (v == v.roundToDouble() ? v.toInt().toString() : '$v');
+  double _num(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+
+  List<String> get _colorList {
+    final c = parseColors(_colors.text);
+    return c.isEmpty ? const [''] : c;
+  }
+
+  List<String> get _sizeList => parseSizes(_sizes.text);
+
+  TextEditingController _cell(String color, String size) => _cells.putIfAbsent('$color|$size', TextEditingController.new);
+
+  bool _exists(String color, String size) => _ex?.cell(color, size) != null;
+
+  Future<void> _save() async {
+    final article = _article.text.trim();
+    final sizes = _sizeList;
+    String? err;
+    if (!Session.isAdmin) {
+      err = Loc.t('Only Admin can add articles', 'صرف ایڈمن آرٹیکل بنا سکتا ہے');
+    } else if (article.isEmpty) {
+      err = Loc.t('Enter article name / number', 'آرٹیکل کا نام / نمبر لکھیں');
+    } else if (sizes.isEmpty) {
+      err = Loc.t('Enter sizes (e.g. 6-11)', 'سائز لکھیں (جیسے 6-11)');
+    } else if (_num(_sale) <= 0) {
+      err = Loc.t('Enter sale price', 'سیل ریٹ لکھیں');
+    } else if (_colorList.length * sizes.length > 300) {
+      err = Loc.t('Too many sizes x colors (max 300)', 'بہت زیادہ سائز x رنگ (زیادہ سے زیادہ 300)');
+    }
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+    final draft = ShoeArticleDraft(
+      article: article,
+      brand: _brand.text.trim(),
+      gender: _gender,
+      category: _category.text.trim(),
+      colors: _colorList,
+      sizes: sizes,
+      cost: _num(_cost),
+      salePrice: _num(_sale),
+      wholesalePrice: _num(_wholesale),
+      reorderLevel: _num(_reorder),
+    );
+    final opening = <String, double>{
+      for (final e in _cells.entries)
+        if ((double.tryParse(e.value.text.trim()) ?? 0) > 0) e.key: double.parse(e.value.text.trim()),
+    };
+    setState(() => _saving = true);
+    try {
+      final made = await ShoeRepository.instance.createArticle(draft, opening: opening);
+      if (!mounted) return;
+      final pairs = opening.values.fold(0.0, (a, b) => a + b);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(made == 0
+            ? Loc.t('Nothing new — all these sizes already exist', 'کچھ نیا نہیں — یہ سب سائز پہلے سے ہیں')
+            : Loc.t('$made size/color items saved • ${pairs.round()} pairs opening stock',
+                '$made سائز/رنگ محفوظ • ${pairs.round()} جوڑے اوپننگ سٹاک')),
+      ));
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${Loc.t('Could not save', 'محفوظ نہیں ہوا')}: $e')));
+      }
+    }
+  }
+
+  InputDecoration _dec(AppPalette p, String label, {String? hint}) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        isDense: true,
+        filled: true,
+        fillColor: p.fieldFill,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      );
+
+  Widget _numField(AppPalette p, TextEditingController c, String label) => TextField(
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+        decoration: _dec(p, label),
+        textInputAction: TextInputAction.next,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ThemeManager.palette;
+    final editing = _ex != null;
+    return Scaffold(
+      backgroundColor: p.bg,
+      appBar: AppBar(
+        backgroundColor: p.navy,
+        foregroundColor: Colors.white,
+        title: Text(editing ? Loc.t('Add sizes / colors', 'سائز / رنگ شامل کریں') : Loc.t('New Article', 'نیا آرٹیکل')),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: p.navy),
+            onPressed: _saving ? null : _save,
+            icon: _saving
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : const Icon(Icons.save_outlined),
+            label: Text(Loc.t('Save article', 'آرٹیکل محفوظ کریں')),
+          ),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 820),
+          child: ListView(padding: const EdgeInsets.all(16), children: [
+            _section(p, Loc.t('Article', 'آرٹیکل')),
+            Row(children: [
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  controller: _article,
+                  enabled: !editing,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _dec(p, Loc.t('Article no. / name *', 'آرٹیکل نمبر / نام *'), hint: 'e.g. 821 Oxford'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _brand,
+                  enabled: !editing,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _dec(p, Loc.t('Brand', 'برانڈ'), hint: 'Bata, Servis…'),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final g in ShoeGender.all)
+                ChoiceChip(
+                  label: Text(Loc.t(g, ShoeGender.urdu(g))),
+                  selected: _gender == g,
+                  onSelected: editing ? null : (_) => setState(() => _gender = g),
+                ),
+            ]),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _category,
+              textCapitalization: TextCapitalization.words,
+              decoration: _dec(p, Loc.t('Type / category', 'قسم')),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final c in _categories)
+                ActionChip(
+                  label: Text(c, style: const TextStyle(fontSize: 12)),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() => _category.text = c),
+                ),
+            ]),
+            _section(p, Loc.t('Colors & sizes', 'رنگ اور سائز')),
+            TextField(
+              controller: _colors,
+              textCapitalization: TextCapitalization.words,
+              decoration: _dec(p, Loc.t('Colors (comma separated)', 'رنگ (کاما سے الگ)'), hint: 'Black, Brown, Tan'),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _sizes,
+              decoration: _dec(p, Loc.t('Sizes *', 'سائز *'), hint: '6-11   or   39-44   or   6, 6.5, 7'),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final e in shoeSizePresets.entries)
+                ActionChip(
+                  label: Text(e.key, style: const TextStyle(fontSize: 12)),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() {
+                    final cur = _sizes.text.trim();
+                    _sizes.text = editing && cur.isNotEmpty ? '$cur, ${e.value}' : e.value;
+                  }),
+                ),
+            ]),
+            _section(p, Loc.t('Rate (per pair)', 'ریٹ (فی جوڑا)')),
+            Row(children: [
+              Expanded(child: _numField(p, _cost, Loc.t('Cost', 'لاگت'))),
+              const SizedBox(width: 10),
+              Expanded(child: _numField(p, _sale, Loc.t('Sale price *', 'سیل ریٹ *'))),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _numField(p, _wholesale, Loc.t('Wholesale', 'ہول سیل'))),
+              const SizedBox(width: 10),
+              Expanded(child: _numField(p, _reorder, Loc.t('Low alert at (pairs)', 'کم ہونے کی وارننگ (جوڑے)'))),
+            ]),
+            _section(p, Loc.t('Opening stock (pairs)', 'اوپننگ سٹاک (جوڑے)')),
+            _grid(p),
+            const SizedBox(height: 8),
+            Text(
+              Loc.t('Each size/color becomes its own item with its own barcode — sell, purchase, return and print labels as usual. Later stock comes through Purchase.',
+                  'ہر سائز/رنگ الگ آئٹم بنتا ہے (اپنا بارکوڈ) — سیل، خریداری، واپسی اور لیبل پرنٹ عام طریقے سے۔ بعد کا سٹاک خریداری سے آئے گا۔'),
+              style: TextStyle(fontSize: 12, color: p.textMuted),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _section(AppPalette p, String t) => Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 8),
+        child: Text(t.toUpperCase(),
+            style: TextStyle(fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w900, color: p.teal)),
+      );
+
+  Widget _grid(AppPalette p) {
+    final sizes = _sizeList;
+    final colors = _colorList;
+    if (sizes.isEmpty) {
+      return Text(Loc.t('Enter sizes above to fill stock.', 'سٹاک بھرنے کے لیے اوپر سائز لکھیں۔'),
+          style: TextStyle(color: p.textMuted));
+    }
+    const cellW = 58.0;
+    Widget head(String t) => SizedBox(
+          width: cellW,
+          child: Text(t, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, color: p.textDark)),
+        );
+    return Container(
+      decoration: BoxDecoration(color: p.cardWhite, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+      padding: const EdgeInsets.all(10),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            SizedBox(width: 92, child: Text(Loc.t('Color \\ Size', 'رنگ \\ سائز'), style: TextStyle(fontSize: 11, color: p.textMuted))),
+            for (final s in sizes) head(s),
+          ]),
+          const SizedBox(height: 6),
+          for (final c in colors)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                SizedBox(
+                  width: 92,
+                  child: Text(c.isEmpty ? '—' : c,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                for (final s in sizes)
+                  SizedBox(
+                    width: cellW,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: _exists(c, s)
+                          ? Container(
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: p.fieldFill, borderRadius: BorderRadius.circular(8)),
+                              child: Icon(Icons.check, size: 16, color: p.textMuted),
+                            )
+                          : TextField(
+                              controller: _cell(c, s),
+                              textAlign: TextAlign.center,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                hintText: '0',
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                                filled: true,
+                                fillColor: p.fieldFill,
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                              ),
+                            ),
+                    ),
+                  ),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+}

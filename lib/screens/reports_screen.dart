@@ -12,15 +12,12 @@ import 'daily_bills_screen.dart';
 import 'party_reports_screen.dart';
 import 'payments_screen.dart';
 import 'rate_comparison_screen.dart';
-import 'bakery_orders_screen.dart';
-import 'wastage_screen.dart';
-import 'production_screen.dart';
+import 'shoe_size_report_screen.dart';
 import 'returns_report_screen.dart';
 import 'stock_audit_screen.dart';
 import 'stock_movement_screen.dart';
 import 'stock_report_screen.dart';
 import '../services/permissions.dart';
-import '../services/session.dart';
 import '../widgets/permission_guard.dart';
 
 /// Mirrors ReportsActivity.kt.
@@ -158,18 +155,10 @@ class _ReportsBodyState extends State<_ReportsBody> {
               _row(p, Loc.t('Rate Comparison', 'ریٹ کا موازنہ'),
                   Loc.t('Compare supplier rates per item', 'فی آئٹم سپلائرز کے ریٹ کا موازنہ'), p.flatTealFg,
                   () => _openG('rate_comparison', const RateComparisonScreen())),
-            _section(p, Loc.t('Bakery reports', 'بیکری رپورٹس')),
-            _row(p, Loc.t('Cake Orders Summary', 'کیک آرڈرز کا خلاصہ'),
-                Loc.t('Orders, value and money received by month', 'مہینہ وار آرڈرز، قیمت اور وصولی'), p.flatPinkFg,
-                () => _open(const BakeryOrderSummaryScreen())),
-            if (Session.isAdminOrManager)
-              _row(p, Loc.t('Wastage Report', 'ویسٹیج رپورٹ'),
-                  Loc.t('Stale / damaged goods and loss at cost', 'باسی / خراب مال اور لاگت پر نقصان'), p.red,
-                  () => _open(const WastageScreen())),
-            if (Session.isAdminOrManager)
-              _row(p, Loc.t('Production Log', 'پروڈکشن ریکارڈ'),
-                  Loc.t('What was baked and material cost', 'کیا تیار ہوا اور کچے مال کی لاگت'), p.flatAmberFg,
-                  () => _open(const ProductionScreen())),
+            _section(p, Loc.t('Shoe reports', 'جوتوں کی رپورٹس')),
+            _row(p, Loc.t('Size Stock Report', 'سائز سٹاک رپورٹ'),
+                Loc.t('Finished / low sizes to order, pairs per size', 'ختم / کم سائز جو منگوانے ہیں، سائز وار جوڑے'),
+                p.flatPinkFg, () => _open(const ShoeSizeReportScreen())),
             if (_anyOf(const ['party_reports', 'payments_report']))
               _section(p, Loc.t('Party reports', 'پارٹی رپورٹس')),
             if (_can('party_reports'))

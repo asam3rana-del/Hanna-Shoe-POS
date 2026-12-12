@@ -4,8 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_info.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
-import '../widgets/bakery_premium.dart';
-import '../widgets/hanna_bakery_logo.dart';
+import '../widgets/shoe_premium.dart';
+import '../widgets/hanna_shoe_logo.dart';
 
 /// About / Privacy / Support — Hanna Fitness jaisa premium (logo hero, gold patti, saaf tiles).
 /// Play Store policy: privacy policy ka link aur data delete karwane ka tareeqa app ke andar.
@@ -39,17 +39,17 @@ class AboutScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
-            BakeryHero(
+            ShoeHero(
               padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
               child: Column(children: [
-                const HannaBakeryLogo(size: 92, glow: true),
+                const HannaShoeLogo(size: 92, glow: true),
                 const SizedBox(height: 16),
                 Text(AppInfo.appName.toUpperCase(),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: ThemeManager.cream, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3)),
                 const SizedBox(height: 6),
-                Text(Loc.t('EXECUTIVE BAKERY POINT OF SALE', 'ایگزیکٹو بیکری پوائنٹ آف سیل'),
+                Text(Loc.t('EXECUTIVE SHOE STORE POINT OF SALE', 'ایگزیکٹو شوز اسٹور پوائنٹ آف سیل'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: ThemeManager.gold, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 2.4)),
@@ -135,19 +135,19 @@ class AboutScreen extends StatelessWidget {
                 border: Border.all(color: p.border),
               ),
               child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final n in const ['Hanna POS', 'Hanna Pharmacy', 'Hanna Installment', 'Hanna Fitness', 'Hanna Bakery'])
+                for (final n in const ['Hanna POS', 'Hanna Pharmacy', 'Hanna Installment', 'Hanna Fitness', 'Hanna Bakery', 'Hanna Shoes'])
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
-                      color: n == 'Hanna Bakery' ? p.teal.withValues(alpha: 0.16) : p.fieldFill,
+                      color: n == 'Hanna Shoes' ? p.teal.withValues(alpha: 0.16) : p.fieldFill,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: n == 'Hanna Bakery' ? p.teal : p.border),
+                      border: Border.all(color: n == 'Hanna Shoes' ? p.teal : p.border),
                     ),
                     child: Text(n,
                         style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: n == 'Hanna Bakery' ? FontWeight.w900 : FontWeight.w600,
-                            color: n == 'Hanna Bakery' ? p.navyInk : p.textMuted)),
+                            fontWeight: n == 'Hanna Shoes' ? FontWeight.w900 : FontWeight.w600,
+                            color: n == 'Hanna Shoes' ? p.navyInk : p.textMuted)),
                   ),
               ]),
             ),

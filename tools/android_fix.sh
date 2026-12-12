@@ -6,7 +6,7 @@
 TARGET_SDK=36
 # Play Store App ID (2026-11-10 faisla). Kabhi na badlein — badalne se nayi app ban jati hai.
 # `namespace` (Kotlin/Java code ka package) jaan boojh kar wahi rehta hai; sirf applicationId badalta hai.
-APP_ID="${APP_ID:-com.hannasolutions.bakery}"
+APP_ID="${APP_ID:-com.hannasolutions.shoes}"
 MIN_SDK=23   # flutter_secure_storage (backup password); Flutter ka apna minimum is se zyada ho to wahi rehta hai
 
 GRADLE=android/app/build.gradle
@@ -48,9 +48,9 @@ echo "android.suppressUnsupportedCompileSdk=$TARGET_SDK" >> android/gradle.prope
 # yeh nahi hoti; sirf tab jodo jab pehle se na hon.
 MANIFEST=android/app/src/main/AndroidManifest.xml
 
-# App ka naam (phone par icon ke neeche): Hanna Bakery.
-sed -i -E 's/android:label="[^"]*"/android:label="Hanna Bakery"/' "$MANIFEST"
-grep -q 'android:label="Hanna Bakery"' "$MANIFEST" || { echo "ERROR: app label not set"; exit 1; }
+# App ka naam (phone par icon ke neeche): Hanna Shoes.
+sed -i -E 's/android:label="[^"]*"/android:label="Hanna Shoes"/' "$MANIFEST"
+grep -q 'android:label="Hanna Shoes"' "$MANIFEST" || { echo "ERROR: app label not set"; exit 1; }
 if ! grep -q "BLUETOOTH_CONNECT" "$MANIFEST"; then
   sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>/' "$MANIFEST"
 fi

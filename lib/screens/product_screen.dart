@@ -738,7 +738,12 @@ class _ProductScreenState extends State<ProductScreen> {
           const SizedBox(height: 10),
           TextField(
             controller: _tagCtrl,
+            // Shoe article ki pehchan (shoe|article|color|size…) — yahan na badle, warna size chart se gum.
+            readOnly: _tagCtrl.text.startsWith('shoe|'),
             decoration: InputDecoration(
+              helperText: _tagCtrl.text.startsWith('shoe|')
+                  ? Loc.t('Shoe article item — change via Shoe Articles', 'جوتے کا آرٹیکل — تبدیلی Shoe Articles سے')
+                  : null,
               hintText: Loc.t('English search tag (optional) — e.g. Aloo Bukhara', 'انگریزی سرچ ٹیگ (اختیاری) — مثلاً Aloo Bukhara'),
               hintStyle: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 13),
               filled: true,

@@ -2,10 +2,10 @@
 class AppInfo {
   AppInfo._();
 
-  static const appName = 'Hanna Bakery POS';
+  static const appName = 'Hanna Shoe POS';
   static const developer = 'Asam Hameed';
   static const business = 'Hanna Solutions';
-  static const appId = 'com.hannasolutions.bakery';
+  static const appId = 'com.hannasolutions.shoes';
   static const address = 'Hanna Solutions, Bhikhi, District Sheikhupura';
   static const supportEmail = 'hannasolutions1@gmail.com';
   static const supportPhone = '03006296815';

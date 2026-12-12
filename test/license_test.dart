@@ -6,9 +6,9 @@ import 'package:ah_developer_kiryana_store/license/license_service.dart';
 /// Keys tools/license/hanna_license.js (Node) aur hanna_license.py (Python) se bani hain — Dart verify
 /// unhi ko qubool kare, aur ek harf badalne par rad kare.
 const _nodeKey =
-    'HBK1.eyJ2IjoxLCJkIjoiVEVTVC1ERVZJLUNFMTIiLCJzIjoiVGVzdCBCYWtlcnMiLCJwIjoicHJvIiwiaSI6IjIwMjYtMTEtMjMiLCJlIjoiMjA5OS0xMi0zMSJ9.Nm9zqjJSigKuMdwoyUVtFsytSzR2RkNQ45xrZfb1iOfFS41tblBCqP6HlKAj5De6fHeUoxkaO72K01COctXDBQ';
+    'HSH1.eyJ2IjoxLCJkIjoiVEVTVC1ERVZJLUNFMTIiLCJzIjoiVGVzdCBTaG9lcyIsInAiOiJwcm8iLCJpIjoiMjAyNi0xMi0xMiIsImUiOiIyMDk5LTEyLTMxIn0.vYVopb3tPSP-DBFTm2x0VRSEBYLEPeCHxmMicdaDS72ntRgn0K1RbrpRJcsEWZQpjm3kZ8X6Rs_1rrqM3m1DDg';
 const _pyLifetimeKey =
-    'HBK1.eyJ2IjoxLCJkIjoiQUJDRC1FRkdILTIzNDUiLCJzIjoi2LnZhNuMINio24zaqdix2LIiLCJwIjoicHJvIiwiaSI6IjIwMjYtMTEtMjMiLCJlIjoiIn0.MKCOyl5XWH6kkSCOywH47G1N9k09cy2MybyKHCLqR1IlPChkb1FRsCFw9IBPzjxGlnyXoeO5uef8ARieY27rCg';
+    'HSH1.eyJ2IjoxLCJkIjoiQUJDRC1FRkdILTIzNDUiLCJzIjoi2LnZhNuMINi02YjYsiIsInAiOiJwcm8iLCJpIjoiMjAyNi0xMi0xMiIsImUiOiIifQ.mn4ywKC6t36kb4_DOQeb-6uaVNtpYdcyLkAFWUsQsiaRjmCF4X_0OdhgsOy_0qEHUEeA9FsLZnJxZpaWKA2FDg';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,12 +16,12 @@ void main() {
   test('valid keys from both generators verify', () async {
     final a = await LicenseService.parseAndVerify(_nodeKey);
     expect(a.deviceId, 'TEST-DEVI-CE12');
-    expect(a.shop, 'Test Bakers');
+    expect(a.shop, 'Test Shoes');
     expect(a.expiry, DateTime(2099, 12, 31));
     final b = await LicenseService.parseAndVerify('  $_pyLifetimeKey\n');
     expect(b.deviceId, 'ABCD-EFGH-2345');
     expect(b.lifetime, isTrue);
-    expect(b.shop, 'علی بیکرز');
+    expect(b.shop, 'علی شوز');
   });
 
   test('tampered / garbage keys are rejected', () async {
@@ -30,7 +30,7 @@ void main() {
     final forged = '${parts[0]}.${parts[1].replaceFirst('VEVTV', 'VEVTW')}.${parts[2]}';
     await expectLater(LicenseService.parseAndVerify(forged), throwsA(isA<LicenseException>()));
     await expectLater(LicenseService.parseAndVerify('hello'), throwsA(isA<LicenseException>()));
-    await expectLater(LicenseService.parseAndVerify('HBK1.abc.def'), throwsA(isA<LicenseException>()));
+    await expectLater(LicenseService.parseAndVerify('HSH1.abc.def'), throwsA(isA<LicenseException>()));
   });
 
   test('formatDeviceId', () {

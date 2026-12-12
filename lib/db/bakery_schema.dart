@@ -1,4 +1,5 @@
-/// Bakery tables (DB v39): cake / custom orders, recipes aur production log.
+/// DB v39 ki tables (Bakery app se aayi hui: orders, recipes, production log). Shoe app inhein istemal nahi
+/// karti, magar schema / migration Hanna series ki doosri apps ke barabar rakhne ke liye khali maujood hain.
 ///
 /// Sab `CREATE ... IF NOT EXISTS` — naye install ([AppDatabase._onCreate]) aur purane DB ka upgrade
 /// ([AppDatabase._onUpgrade], oldVersion < 39) dono yahi list chalate hain. Ye tables sirf is device par hain

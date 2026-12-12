@@ -1,9 +1,9 @@
-; Hanna Bakery POS — Windows installer (Inno Setup 6).
+; Hanna Shoe POS — Windows installer (Inno Setup 6).
 ; CI chalata hai:  ISCC.exe /DAppVersion=1.0.0 /DSourceDir=<Release folder> /DOutDir=<output> windows_assets\installer.iss
 ;
-; - Admin ki zaroorat nahi: user ke apne folder (%LOCALAPPDATA%\Programs\Hanna Bakery POS) mein install hota hai.
+; - Admin ki zaroorat nahi: user ke apne folder (%LOCALAPPDATA%\Programs\Hanna Shoe POS) mein install hota hai.
 ; - Visual C++ runtime DLLs Release folder mein pehle se hain (build.yml), is liye alag install nahi chahiye.
-; - Data (DB, settings) %APPDATA%\Hanna Solutions\Hanna Bakery POS mein hai — uninstall / update par NAHI mitta.
+; - Data (DB, settings) %APPDATA%\Hanna Solutions\Hanna Shoe POS mein hai — uninstall / update par NAHI mitta.
 
 #ifndef AppVersion
   #define AppVersion "1.0.0"
@@ -15,12 +15,12 @@
   #define OutDir "..\installer_out"
 #endif
 
-#define AppName "Hanna Bakery POS"
+#define AppName "Hanna Shoe POS"
 #define AppExe "ah_developer_kiryana_store.exe"
 
 [Setup]
-; Bakery ka apna AppId (Kiryana wali Hanna POS se alag) — ab kabhi na badlein, isi se update pehchana jata hai.
-AppId={{B7E41D2C-5A93-4F6B-8E0D-2C9A71F4B3D8}
+; Shoes ka apna AppId (Kiryana wali Hanna POS se alag) — ab kabhi na badlein, isi se update pehchana jata hai.
+AppId={{495C0CEA-111D-4357-A235-3D85650ABF11}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -34,7 +34,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutDir}
-OutputBaseFilename=HannaBakeryPOS-Setup-{#AppVersion}
+OutputBaseFilename=HannaShoePOS-Setup-{#AppVersion}
 SetupIconFile=app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
@@ -59,4 +59,4 @@ Name: "{group}\{#AppName} Uninstall"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Hanna Bakery POS abhi kholein"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Hanna Shoe POS abhi kholein"; Flags: nowait postinstall skipifsilent

@@ -61,7 +61,7 @@ void backupCallbackDispatcher() {
       await BackupScheduler.instance.checkCheckpoints();
       // Raat 9 ke baad: "aaj ka backup phone se bahar bhejein" (din mein ek dafa, agar bheja nahi).
       await OffsiteBackup.checkAndNotify();
-      // Roz ki cake-order notification (subah: aaj / late; shaam: kal ki tayyari).
+      // Roz subah: khatam / kam sizes ki notification.
       await DueAlertService.checkAndNotify();
       return true;
     } catch (_) {

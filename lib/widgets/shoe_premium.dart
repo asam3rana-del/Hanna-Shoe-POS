@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_manager.dart';
+import 'hanna_shoe_logo.dart';
 
-/// Hanna Bakery POS — executive UI parts (dashboard aur bakery screens).
-/// Espresso -> cocoa gradient, champagne gold hairlines, cream text. Hanna Fitness jaisa premium,
-/// lekin bakery ka apna "patisserie" andaaz (watermark, gold pills, warm KPI tiles).
+/// Hanna Shoe POS — executive UI parts (dashboard aur shoe screens).
+/// Espresso -> saddle gradient, champagne gold hairlines, cream text. Hanna Fitness jaisa premium,
+/// lekin leather ka apna andaaz (jute ka watermark, gold pills, warm KPI tiles).
 
-/// Hero panel: gradient + halka gold border + bara bakery watermark.
-class BakeryHero extends StatelessWidget {
-  const BakeryHero({
+/// Hero panel: gradient + halka gold border + bara juta watermark ([watermark] diya ho to wo icon).
+class ShoeHero extends StatelessWidget {
+  const ShoeHero({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.fromLTRB(18, 16, 18, 18),
     this.radius = const BorderRadius.all(Radius.circular(28)),
-    this.watermark = Icons.bakery_dining,
+    this.watermark,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final BorderRadius radius;
-  final IconData watermark;
+  final IconData? watermark;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +43,9 @@ class BakeryHero extends StatelessWidget {
           PositionedDirectional(
             end: -28,
             bottom: -34,
-            child: Icon(watermark, size: 190, color: ThemeManager.gold.withValues(alpha: 0.07)),
+            child: watermark != null
+                ? Icon(watermark, size: 190, color: ThemeManager.gold.withValues(alpha: 0.07))
+                : ShoeMark(size: 200, color: ThemeManager.gold.withValues(alpha: 0.07)),
           ),
           // Upar patli gold chamak
           Positioned(
