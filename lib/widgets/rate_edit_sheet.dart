@@ -145,11 +145,8 @@ class _RateEditSheetState extends State<_RateEditSheet> {
             )
           else
             const SizedBox(height: 10),
-          _field(Loc.t('RETAIL RATE (per $_unit)', 'خوردہ ریٹ (فی $_unit)'), _retail),
-          _field(Loc.t('WHOLESALE RATE (per $_unit)', 'ہول سیل ریٹ (فی $_unit)'), _wholesale),
-          _field(Loc.t('SHOPKEEPER RATE (per $_unit, optional)', 'دکاندار ریٹ (فی $_unit، اختیاری)'), _shopkeeper,
-              autofocus: widget.focusShopkeeper,
-              hint: Loc.t('Empty = Wholesale rate is used.', 'خالی = ہول سیل ریٹ لگے گا۔')),
+          // Hanna Footwear: ek hi Sale rate (Wholesale / Shopkeeper ke khane nahi; purani values waisi hi save).
+          _field(Loc.t('SALE RATE (per $_unit)', 'سیل ریٹ (فی $_unit)'), _retail, autofocus: true),
           const SizedBox(height: 4),
           SizedBox(
             width: double.infinity,

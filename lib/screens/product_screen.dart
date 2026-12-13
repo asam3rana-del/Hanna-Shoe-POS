@@ -12,6 +12,7 @@ import '../widgets/premium_header.dart';
 import '../widgets/premium_widgets.dart';
 import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';
+import '../services/barcode_scan.dart';
 import '../services/session.dart';
 import '../widgets/role_guard.dart';
 
@@ -27,6 +28,8 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   final _nameCtrl = TextEditingController();
+  /// Dabbe / joote ka asli barcode (scan ya likha) — khali = app khud banati hai.
+  final _barcodeCtrl = TextEditingController();
   final _categoryCtrl = TextEditingController();
   final _tagCtrl = TextEditingController();
   final _costCtrl = TextEditingController();
@@ -72,6 +75,7 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _barcodeCtrl.dispose();
     _categoryCtrl.dispose();
     _tagCtrl.dispose();
     _costCtrl.dispose();
@@ -182,6 +186,7 @@ class _ProductScreenState extends State<ProductScreen> {
     setState(() {
       _editing = p;
       _nameCtrl.text = p.name;
+      _barcodeCtrl.text = p.barcode;
       _categoryCtrl.text = p.category;
       _tagCtrl.text = p.searchTag;
       _primaryUnit = p.unit.isEmpty ? 'pair' : p.unit;
@@ -210,6 +215,7 @@ class _ProductScreenState extends State<ProductScreen> {
   void _clearForm() {
     setState(() {
       _nameCtrl.clear();
+      _barcodeCtrl.clear();
       _categoryCtrl.clear();
       _tagCtrl.clear();
       _costCtrl.clear();
@@ -293,7 +299,17 @@ class _ProductScreenState extends State<ProductScreen> {
     }
 
     final existing = _editing;
-    final barcode = existing?.barcode ?? 'P${DateTime.now().millisecondsSinceEpoch}';
+    // Naya item: scan / likha barcode (dabbe wala) — warna khud bana hua. Purane item ka barcode nahi badalta.
+    final typedCode = _barcodeCtrl.text.trim();
+    if (existing == null && typedCode.isNotEmpty) {
+      final clash = await ProductRepository.instance.find(typedCode);
+      if (!mounted) return;
+      if (clash != null) {
+        _toast(Loc.t('Barcode $typedCode already belongs to "${clash.name}"', 'بارکوڈ $typedCode پہلے سے "${clash.name}" کا ہے'));
+        return;
+      }
+    }
+    final barcode = existing?.barcode ?? (typedCode.isNotEmpty ? typedCode : 'P${DateTime.now().millisecondsSinceEpoch}');
     final category = _categoryCtrl.text.trim().isEmpty ? 'General' : _categoryCtrl.text.trim();
 
     double resolvedStock;
@@ -683,6 +699,25 @@ class _ProductScreenState extends State<ProductScreen> {
                   onTap: _openUnitDialog,
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Barcode: naye item par dabbe ka barcode camera / scanner se (khali = app khud banati hai).
+          TextField(
+            controller: _barcodeCtrl,
+            readOnly: _editing != null,
+            decoration: InputDecoration(
+              hintText: Loc.t('Barcode (optional) — scan the box', 'بارکوڈ (اختیاری) — ڈبہ اسکین کریں'),
+              hintStyle: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 13),
+              helperText: _editing != null ? Loc.t('Barcode of a saved item cannot change', 'محفوظ آئٹم کا بارکوڈ نہیں بدلتا') : null,
+              prefixIcon: const Icon(Icons.qr_code_2, size: 20),
+              suffixIcon: _editing != null
+                  ? null
+                  : BarcodeScan.button(context, (code) => setState(() => _barcodeCtrl.text = code.trim())),
+              filled: true,
+              fillColor: ThemeManager.palette.fieldFill,
+              isDense: true,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
             ),
           ),
           const SizedBox(height: 10),
