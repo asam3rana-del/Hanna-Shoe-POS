@@ -43,6 +43,8 @@ else
   cat android/gradle/wrapper/gradle-wrapper.properties
 fi
 echo "android.suppressUnsupportedCompileSdk=$TARGET_SDK" >> android/gradle.properties
+# Barcode scan (mobile_scanner): ML model APK mein nahi — Google Play services se (APK chhota rehta hai).
+grep -q 'mobile_scanner.useUnbundled' android/gradle.properties || echo "dev.steenbakker.mobile_scanner.useUnbundled=true" >> android/gradle.properties
 # Maven Central / Gradle plugin portal kabhi kabhi pal bhar ko jawab nahi dete ("Could not resolve ...",
 # "Repository ... is disabled due to earlier error") — poori build fail. Zyada intezar + dobara koshish (Hanna POS jaisa).
 grep -q 'internal.repository.max.retries' android/gradle.properties || cat >> android/gradle.properties <<'PROPS'

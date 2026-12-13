@@ -17,8 +17,10 @@ import '../db/user_repository.dart';
 import '../models/category_unit.dart' as models;
 import '../models/party.dart';
 import '../models/product.dart';
+import '../services/barcode_scan.dart';
 import '../services/purchase_hold_recall.dart';
 import '../services/session.dart';
+import '../utils/barcode_match.dart';
 import '../utils/bill_doc.dart';
 import 'bill_preview_screen.dart';
 import '../utils/input_validation.dart';
@@ -431,8 +433,6 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
 
   void _onRateChanged(String v) => setState(() => _mainRate = _toMain(double.tryParse(v.trim()) ?? 0.0));
   void _onRetailChanged(String v) => setState(() => _mainRetail = _toMain(double.tryParse(v.trim()) ?? 0.0));
-  void _onWholesaleChanged(String v) => setState(() => _mainWholesale = _toMain(double.tryParse(v.trim()) ?? 0.0));
-  void _onShopkeeperChanged(String v) => setState(() => _mainShopkeeper = _toMain(double.tryParse(v.trim()) ?? 0.0));
 
   void _onUnitChanged(String u) {
     setState(() => _selectedUnit = u);
@@ -537,6 +537,16 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
 
   void _onProductTapped(Product p) => _onProductPicked(p);
 
+  /// Camera ka code: item chuno (Qty par focus khud).
+  void _onScanned(String code) {
+    final p = findProductByScan(_products, code);
+    if (p == null) {
+      _toast(Loc.t('No item with barcode $code', 'بارکوڈ $code والا آئٹم نہیں ملا'));
+      return;
+    }
+    _onProductPicked(p);
+  }
+
   /// Enter/Next dabane par agli KHALI field par jao; jo field pehle se bhari ho (auto-fill rate,
   /// lot, retail, wholesale, shopkeeper) usay skip karo. Sab bhari hon to seedha line add ho jaye.
   void _advanceFrom(FocusNode current) {
@@ -545,8 +555,6 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
       MapEntry(_rateCtrl, _rateFocus),
       MapEntry(_lotCtrl, _lotFocus),
       MapEntry(_retailCtrl, _retailFocus),
-      MapEntry(_wholesaleCtrl, _wholesaleFocus),
-      MapEntry(_shopkeeperCtrl, _shopkeeperFocus),
     ];
     final i = order.indexWhere((e) => identical(e.value, current));
     for (var j = i + 1; j < order.length; j++) {
@@ -710,12 +718,6 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
     var quickSaleDefaultIdx = -1;
     if (!mounted) return;
 
-    List<String> tiers() => <String>[
-          unit,
-          if (secondaryUnit != 'None') secondaryUnit,
-          if (secondaryUnit != 'None' && tertiaryUnit != 'None') tertiaryUnit,
-        ];
-
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -804,46 +806,12 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                     ),
                   ),
                 ),
+                // Hanna Footwear: Default unit aur Wholesale / Shopkeeper rate yahan se hataye (saada).
                 const SizedBox(height: 8),
-                DropdownButtonFormField<int>(
-                  key: ValueKey('sale_$saleDefaultIdx${tiers().length}'),
-                  initialValue: saleDefaultIdx < tiers().length ? saleDefaultIdx : -1,
-                  decoration: InputDecoration(labelText: Loc.t('Default unit — Sale', 'ڈیفالٹ یونٹ — سیل')),
-                  items: [
-                    DropdownMenuItem(value: -1, child: Text(Loc.t('Auto', 'آٹو'))),
-                    for (var i = 0; i < tiers().length; i++) DropdownMenuItem(value: i, child: Text(tiers()[i])),
-                  ],
-                  onChanged: (v) => setD(() => saleDefaultIdx = v ?? -1),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  key: ValueKey('qs_$quickSaleDefaultIdx${tiers().length}'),
-                  initialValue: quickSaleDefaultIdx < tiers().length ? quickSaleDefaultIdx : -1,
-                  decoration: InputDecoration(labelText: Loc.t('Default unit — Quick Sale', 'ڈیفالٹ یونٹ — کوئیک سیل')),
-                  items: [
-                    DropdownMenuItem(value: -1, child: Text(Loc.t('Auto', 'آٹو'))),
-                    for (var i = 0; i < tiers().length; i++) DropdownMenuItem(value: i, child: Text(tiers()[i])),
-                  ],
-                  onChanged: (v) => setD(() => quickSaleDefaultIdx = v ?? -1),
-                ),
-                const SizedBox(height: 12),
-                const SizedBox(height: 4),
                 TextField(
                   controller: retailCtrl,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: Loc.t('Retail rate (optional)', 'ریٹیل ریٹ (اختیاری)')),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: wholesaleCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: Loc.t('Wholesale rate (optional)', 'ہول سیل ریٹ (اختیاری)')),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: shopkeeperCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: Loc.t('Shopkeeper rate (optional)', 'دکاندار ریٹ (اختیاری)')),
+                  decoration: InputDecoration(labelText: Loc.t('Sale rate', 'سیل ریٹ')),
                 ),
               ],
             ),
@@ -1926,39 +1894,6 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
     );
   }
 
-  /// Teesra rate box: tablet par Retail/Wholesale ke saath ek hi line mein, phone par neeche.
-  Widget _shopkeeperField() => _kInner(
-        label: Loc.t('Shopkeeper Rate', 'دکاندار ریٹ'),
-        child: _kField(
-          controller: _shopkeeperCtrl,
-          focus: _shopkeeperFocus,
-          hint: Loc.t('Optional', 'اختیاری'),
-          action: TextInputAction.done,
-          onChanged: (v) {
-            _onShopkeeperChanged(v);
-            _saveEntrySoon();
-          },
-          onSubmitted: _addLine,
-        ),
-      );
-
-  /// Shopkeeper rate sab se kam margin wala rate hota hai: Wholesale / Retail se zyada likha jaye to halki warning.
-  Widget _shopkeeperWarning() {
-    final shop = _mainShopkeeper;
-    if (_shopkeeperCtrl.text.trim().isEmpty || shop <= 0) return const SizedBox.shrink();
-    final higher = (_mainWholesale > 0 && shop > _mainWholesale) || (_mainRetail > 0 && shop > _mainRetail);
-    final belowCost = _mainRate > 0 && shop <= _mainRate;
-    if (!higher && !belowCost) return const SizedBox.shrink();
-    final text = belowCost
-        ? Loc.t('⚠ Shopkeeper rate ≤ purchase rate (loss)', '⚠ دکاندار ریٹ خریداری ریٹ کے برابر یا کم ہے (نقصان)')
-        : Loc.t('⚠ Shopkeeper rate is higher than Wholesale/Retail', '⚠ دکاندار ریٹ ہول سیل/ریٹیل سے زیادہ ہے');
-    return Padding(
-      padding: const EdgeInsets.only(top: 6, left: 4),
-      child: Text(text,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: ThemeManager.palette.orange)),
-    );
-  }
-
   Widget _marginLabel(PurchaseMargin m) {
     if (m.level == MarginLevel.none) return const SizedBox.shrink();
     Color color;
@@ -2047,6 +1982,12 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                             _focus(_paidFocus);
                             return;
                           }
+                          // USB / Bluetooth scanner ne sticker ka code likha.
+                          final scanned = findProductByScan(_products, t);
+                          if (scanned != null) {
+                            _onProductPicked(scanned);
+                            return;
+                          }
                           final exact = _productByName(t);
                           final hits = _products.where((x) => x.matchesQuery(t)).toList();
                           final chosen = exact ?? (hits.length == 1 ? hits.first : null);
@@ -2071,11 +2012,13 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                           }
                         },
                         decoration: InputDecoration(
-                          hintText: Loc.t('Type to search…', 'تلاش کے لیے لکھیں…'),
+                          hintText: Loc.t('Type or scan…', 'لکھیں یا اسکین کریں…'),
                           hintStyle: TextStyle(color: ThemeManager.palette.textMuted),
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                          // Mobile camera se sticker / barcode scan.
+                          suffixIcon: BarcodeScan.button(context, _onScanned),
                         ),
                       ),
                     ),
@@ -2176,49 +2119,21 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
           ),
           _marginLabel(margin),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _kInner(
-                  label: Loc.t('Retail Rate', 'ریٹیل ریٹ'),
-                  child: _kField(
-                    controller: _retailCtrl,
-                    focus: _retailFocus,
-                    hint: Loc.t('Sale Price', 'سیل قیمت'),
-                    onChanged: (v) {
-                      _onRetailChanged(v);
-                      _saveEntrySoon();
-                    },
-                    onSubmitted: () => _advanceFrom(_retailFocus),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _kInner(
-                  label: Loc.t('Wholesale Rate', 'ہول سیل ریٹ'),
-                  child: _kField(
-                    controller: _wholesaleCtrl,
-                    focus: _wholesaleFocus,
-                    hint: Loc.t('Wholesale Price', 'ہول سیل قیمت'),
-                    onChanged: (v) {
-                      _onWholesaleChanged(v);
-                      _saveEntrySoon();
-                    },
-                    onSubmitted: () => _advanceFrom(_wholesaleFocus),
-                  ),
-                ),
-              ),
-              if (MediaQuery.of(context).size.width >= 600) ...[
-                const SizedBox(width: 12),
-                Expanded(child: _shopkeeperField()),
-              ],
-            ],
+          // Hanna Footwear: ek hi Sale rate (Wholesale / Shopkeeper hataye).
+          _kInner(
+            label: Loc.t('Sale Rate', 'سیل ریٹ'),
+            child: _kField(
+              controller: _retailCtrl,
+              focus: _retailFocus,
+              hint: Loc.t('Sale Price', 'سیل قیمت'),
+              action: TextInputAction.done,
+              onChanged: (v) {
+                _onRetailChanged(v);
+                _saveEntrySoon();
+              },
+              onSubmitted: () => _advanceFrom(_retailFocus),
+            ),
           ),
-          if (MediaQuery.of(context).size.width < 600)
-            Padding(padding: const EdgeInsets.only(top: 12), child: _shopkeeperField()),
-          _shopkeeperWarning(),
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 14, 0, 10),
             child: Text(

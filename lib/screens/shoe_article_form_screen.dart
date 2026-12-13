@@ -276,11 +276,7 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
               Expanded(child: _numField(p, _sale, Loc.t('Sale price *', 'سیل ریٹ *'))),
             ]),
             const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: _numField(p, _wholesale, Loc.t('Wholesale', 'ہول سیل'))),
-              const SizedBox(width: 10),
-              Expanded(child: _numField(p, _reorder, Loc.t('Low alert at (pairs)', 'کم ہونے کی وارننگ (جوڑے)'))),
-            ]),
+            _numField(p, _reorder, Loc.t('Low alert at (pairs)', 'کم ہونے کی وارننگ (جوڑے)')),
             _section(p, Loc.t('Opening stock (pairs)', 'اوپننگ سٹاک (جوڑے)')),
             _grid(p),
             const SizedBox(height: 8),

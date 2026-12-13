@@ -16,7 +16,6 @@ import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/due_days.dart';
 import '../utils/loc.dart';
-import '../utils/stock_policy.dart';
 import '../utils/password_hasher.dart';
 import '../widgets/menu_row.dart';
 import '../widgets/premium_header.dart';
@@ -24,20 +23,12 @@ import '../widgets/role_guard.dart';
 import '../widgets/sync_section.dart';
 import '../sync/sync_repository.dart';
 import 'backup_export_screen.dart';
-import 'label_print_screen.dart';
-import 'shoe_articles_screen.dart';
-import 'shoe_exchange_screen.dart';
-import 'shoe_size_report_screen.dart';
 import '../license/license_screen.dart';
 import 'cash_screen.dart';
 import 'expense_screen.dart';
-import 'items_screen.dart';
 import 'login_screen.dart';
-import 'party_dashboard_screen.dart';
-import 'purchase_screen.dart';
 import 'recycle_bin_screen.dart';
 import 'reports_screen.dart';
-import 'sale_screen.dart';
 import 'setup_guide_screen.dart';
 import 'user_management_screen.dart';
 import 'workers_screen.dart';
@@ -72,7 +63,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _printerName = '';
   int _dots = EscPos.defaultDotsWidth;
   bool _safePrint = false;
-  bool _allowShort = true;
   bool _compatPrint = false;
   bool _testing = false;
 
@@ -109,7 +99,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final pr = await PrinterService.instance.selected();
     _printerName = pr?.name ?? '';
     _dots = await PrinterService.instance.dotsWidth();
-    _allowShort = await StockPolicy.load();
     _safePrint = await PrinterService.instance.safeMode();
     _compatPrint = await PrinterService.instance.compatibleMode();
     final m = await _repo.getSetting('login_method') ?? 'password';
@@ -472,18 +461,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onTap: () => _open(screen),
         );
     return [
-      row(Icons.people_outline, 'Parties', 'پارٹیز', const PartyDashboardScreen()),
-      row(Icons.list_alt, 'Items', 'آئٹمز', const ItemsScreen()),
+      // Hanna Footwear: Parties, Items, Sale, Purchase aur Shoe screens Dashboard par hain — yahan dobara nahi (duplication).
       if (Permissions.canAnyReport()) row(Icons.trending_up, 'Reports', 'رپورٹس', const ReportsScreen()),
-      row(Icons.receipt_outlined, 'Sale', 'سیل', const SaleScreen()),
-      row(Icons.grid_view_outlined, 'Shoe Articles', 'جوتوں کے آرٹیکل', const ShoeArticlesScreen(), color: p.flatPinkFg),
-      if (Session.isAdmin)
-        row(Icons.swap_horiz, 'Size Exchange', 'سائز تبدیلی', const ShoeExchangeScreen(), color: p.flatTealFg),
-      row(Icons.straighten, 'Size Stock Report', 'سائز سٹاک رپورٹ', const ShoeSizeReportScreen(), color: p.flatAmberFg),
-      row(Icons.qr_code_2, 'Barcode Stickers', 'بارکوڈ اسٹیکر', const LabelPrintScreen(), color: p.navyInk),
-      if (Session.isAdmin)
-        row(Icons.shopping_cart_outlined, 'Purchase', 'خریداری',
-            const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
       if (Permissions.can('expense'))
         row(Icons.business_center_outlined, 'Expense', 'اخراجات',
             const PermissionGuard(permission: 'expense', child: ExpenseScreen()), color: p.navyInk),
@@ -521,22 +500,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: Text(Loc.t('SHOP SETUP GUIDE (new shop)', 'دکان سیٹ اپ گائیڈ (نئی دکان)')),
             ),
           ], collapsible: true),
-        if (admin)
-          _card(Loc.t('Sale', 'سیل'), Icons.point_of_sale, [
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              value: _allowShort,
-              title: Text(Loc.t('Stock kam ho tab bhi sale karne den', 'اسٹاک کم ہو تب بھی سیل کرنے دیں')),
-              subtitle: Text(Loc.t(
-                  'ON: sale nahi rukegi, stock minus mein jayega aur warning aayegi. OFF: stock kam ho to sale block.',
-                  'آن: سیل نہیں رکے گی، اسٹاک مائنس میں جائے گا۔ آف: اسٹاک کم ہو تو سیل بلاک۔')),
-              onChanged: (v) async {
-                await StockPolicy.save(v);
-                if (mounted) setState(() => _allowShort = v);
-              },
-            ),
-          ]),
+        // Hanna Footwear: "Stock kam ho tab bhi sale" ka switch nahi — bina stock sale hamesha hoti hai.
         if (admin)
           _card(Loc.t('Login Method', 'لاگ اِن کا طریقہ'), Icons.security, [
             RadioGroup<String>(

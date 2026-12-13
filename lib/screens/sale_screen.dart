@@ -9,8 +9,10 @@ import '../db/bill_cost_repair_repository.dart' show isSuspiciousLineCost;
 import '../db/cost_check_repository.dart';
 import '../db/customer_repository.dart';
 import '../db/party_dashboard_repository.dart';
+import '../db/party_repository.dart';
 import '../db/product_repository.dart';
 import '../db/sale_repository.dart';
+import '../utils/barcode_match.dart';
 import '../utils/bill_text.dart';
 import '../db/user_repository.dart';
 import 'sale_history_screen.dart';
@@ -18,6 +20,7 @@ import 'payments_screen.dart' show showPaymentDialog;
 import '../models/party.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
+import '../services/barcode_scan.dart';
 import '../services/sale_draft.dart';
 import '../services/sale_hold_recall.dart';
 import '../services/credit_override_policy.dart';
@@ -64,6 +67,8 @@ class SaleScreen extends StatefulWidget {
 
 class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   final _customerCtrl = TextEditingController();
+  /// Customer ka WhatsApp number — receipt seedha usi number par (Bill Preview > WhatsApp).
+  final _customerPhoneCtrl = TextEditingController();
   List<PartyRow> _partyRows = const []; // customers ka live baqaya ("Payment lein" button ke liye)
   final _customerFocus = FocusNode();
   final _itemCtrl = TextEditingController();
@@ -182,7 +187,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     });
   }
 
-  final GlobalKey _saleTypeKey = GlobalKey();
   final GlobalKey _itemEntryKey = GlobalKey();
 
   /// Item / Qty / Rate par focus aate hi Add Item card khud scroll ho kar poora dikhe (rate bhi nazar aaye
@@ -208,30 +212,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         );
       });
     }
-  }
-
-  /// Kotlin goToSaleTypeFromCustomer(): Customer ke baad Sale Type ka dropdown khud khul jaye,
-  /// phir chunne par seedha Item Name par cursor + keyboard.
-  void _goToSaleTypeFromCustomer() {
-    FocusManager.instance.primaryFocus?.unfocus();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      GestureDetector? tap;
-      void search(Element e) {
-        if (tap != null) return;
-        if (e.widget is GestureDetector) {
-          tap = e.widget as GestureDetector;
-          return;
-        }
-        e.visitChildren(search);
-      }
-      _saleTypeKey.currentContext?.visitChildElements(search);
-      if (tap?.onTap != null) {
-        tap!.onTap!.call();
-      } else {
-        _focus(_itemFocus); // dropdown na khul sakay to seedha item par
-      }
-    });
   }
 
   /// Focus agle frame mein dete hain taake Enter ka default focus-move aur
@@ -331,6 +311,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     _customerSub?.cancel();
     _scrollCtrl.dispose();
     _customerCtrl.dispose();
+    _customerPhoneCtrl.dispose();
     _customerFocus.dispose();
     _itemCtrl.dispose();
     _itemFocus.dispose();
@@ -395,8 +376,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     try {
       setState(() {
         _customerCtrl.text = draft.customer;
-        _isWholesale = draft.isWholesale;
-        _isShopkeeper = draft.isShopkeeper;
+        _isWholesale = false; // Hanna Footwear: sirf ek sale rate (Retail)
+        _isShopkeeper = false;
         if (draft.discount.isNotEmpty) _discountCtrl.text = draft.discount;
         if (draft.paid.isNotEmpty) _paidCtrl.text = draft.paid;
         // The saved date is intentionally not restored (see SaleDraft) —
@@ -460,8 +441,11 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
           ..addAll(original);
         _saleDate = DateTime.fromMillisecondsSinceEpoch(edit.sale.createdAt);
         _customerCtrl.text = edit.customerName;
-        _isWholesale = edit.sale.saleType == 'wholesale';
-        _isShopkeeper = edit.sale.saleType == 'shopkeeper';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fillPhoneFromCustomer();
+        });
+        _isWholesale = false; // Hanna Footwear: sirf ek sale rate (Retail)
+        _isShopkeeper = false;
         _discountCtrl.text = edit.sale.discount > 0 ? formatAmount(edit.sale.discount) : '';
         _paidCtrl.text = formatAmount(edit.sale.paid);
         _dueDateMillis = edit.sale.dueDate;
@@ -622,54 +606,40 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// Customer ka rate-type tag ('' = kuch nahi) ho to bill ka rate khud usi par aa jaye (quantity se bila-wasta).
-  /// true = customer ka type set tha aur laga diya gaya (to Sale Type poochne ki zaroorat nahi).
-  bool _applyCustomerRateType() {
-    final name = _customerCtrl.text.trim().toLowerCase();
-    if (name.isEmpty) return false;
-    for (final c in _customers) {
-      if (c.name.toLowerCase() == name) {
-        if (c.rateType.isEmpty) return false;
-        final mode = rateModeFromString(c.rateType);
-        _onSaleTypeChanged(mode == RateMode.shopkeeper ? 2 : (mode == RateMode.wholesale ? 1 : 0));
-        return true;
-      }
-    }
-    return false;
-  }
-
   /// Customer chunne ke baad: type set hai to Sale Type dropdown nahi khulta, seedha Item Name par;
   /// set nahi (ya walk-in) to purani tarah dropdown khulta hai.
-  void _afterCustomerChosen() {
-    if (_applyCustomerRateType()) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      _focus(_itemFocus);
-    } else {
-      _goToSaleTypeFromCustomer();
+  /// Record wale customer ka number khali tha aur sale par likha gaya: us ke record mein save (agli dafa khud aaye).
+  Future<void> _rememberCustomerPhone(String name, String phone) async {
+    if (name.isEmpty || phone.isEmpty) return;
+    try {
+      for (final c in _customers) {
+        if (c.name.toLowerCase() == name.toLowerCase()) {
+          if (c.id != null && c.phone.trim().isEmpty) await PartyRepository.instance.updateCustomerPhone(c.id!, phone);
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  /// Chuna hua customer record mein ho aur number khali ho to us ka number bhar do.
+  void _fillPhoneFromCustomer() {
+    final name = _customerCtrl.text.trim().toLowerCase();
+    if (name.isEmpty) return;
+    for (final c in _customers) {
+      if (c.name.toLowerCase() == name) {
+        if (c.phone.trim().isNotEmpty && _customerPhoneCtrl.text.trim().isEmpty) {
+          setState(() => _customerPhoneCtrl.text = c.phone.trim());
+        }
+        return;
+      }
     }
   }
 
-  void _onSaleTypeChanged(int index) {
-    final wholesale = index == 1;
-    final shopkeeper = index == 2;
-    if (wholesale == _isWholesale && shopkeeper == _isShopkeeper) return;
-    setState(() {
-      _isWholesale = wholesale;
-      _isShopkeeper = shopkeeper;
-      _lastMainPrice = 0.0;
-      _customerRateName = null;
-      _customerRateSkipNote = null;
-      _refillAutoPrice();
-      _applyBulkRate();
-      // Lines already in the cart are re-rated too (cost untouched).
-      final result = repriceLinesForSaleType(_lines, _products, isWholesale: wholesale, isShopkeeper: shopkeeper);
-      if (result.changed) {
-        _lines
-          ..clear()
-          ..addAll(result.lines);
-      }
-    });
-    _suggestCustomerRate();
+  void _afterCustomerChosen() {
+    _fillPhoneFromCustomer();
+    // Hanna Footwear: Sale Type nahi (ek hi sale rate) — customer ke baad seedha Item Name par.
+    FocusManager.instance.primaryFocus?.unfocus();
+    _focus(_itemFocus);
   }
 
   void _toggleAmountMode() {
@@ -774,6 +744,60 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     });
     _focus(_itemFocus);
     _revealItemEntry(); // line add hone ke baad bhi screen upar, entry card nazar aaye
+  }
+
+  /// Camera / USB scanner ka code: item chuno, qty par jao.
+  void _onScanned(String code) {
+    final p = findProductByScan(_products, code);
+    if (p == null) {
+      _toast(Loc.t('No item with barcode $code', 'بارکوڈ $code والا آئٹم نہیں ملا'));
+      return;
+    }
+    _onProductPicked(p);
+    _focus(_qtyFocus);
+  }
+
+  /// Add Item ka "Scan" button: lagatar scan — har barcode par 1 joota bill mein (wahi item dobara = qty +1).
+  /// Camera dobara khulta hai; wapas (back) dabane par band.
+  Future<void> _scanAndAdd() async {
+    var added = 0;
+    while (true) {
+      // Pichla camera band hone ki animation poori ho le, phir naya kholo.
+      if (added > 0) await Future<void>.delayed(const Duration(milliseconds: 350));
+      if (!mounted) break;
+      final code = await BarcodeScan.scan(context);
+      if (code == null || code.trim().isEmpty || !mounted) break;
+      final p = findProductByScan(_products, code.trim());
+      if (p == null) {
+        _onScanned(code.trim()); // "item nahi mila"
+        break;
+      }
+      _editingIndex = null;
+      if (_qtyIsAmountMode) setState(() => _qtyIsAmountMode = false);
+      _onProductPicked(p);
+      await _suggestCustomerRate();
+      if (!mounted) return;
+      final price = double.tryParse(_priceCtrl.text.trim()) ?? 0.0;
+      final unit = _selectedUnit.isNotEmpty ? _selectedUnit : defaultUnitFor(p);
+      final same = _lines.indexWhere((l) => l.barcode == p.barcode && l.unit == unit && (l.unitPrice - price).abs() < 0.001);
+      _editingIndex = same >= 0 ? same : null;
+      _qtyCtrl.text = same >= 0 ? formatQty(_lines[same].qty + 1) : '1';
+      if (price <= 0) {
+        _editingIndex = null;
+        _toast(Loc.t('"${p.name}" has no rate — type the rate, then Add', '"${p.name}" کا ریٹ نہیں — ریٹ لکھ کر ایڈ کریں'));
+        _focus(_priceFocus);
+        break;
+      }
+      _addLine();
+      if (_itemCtrl.text.trim().isNotEmpty) {
+        _editingIndex = null;
+        break;
+      }
+      added++;
+    }
+    if (added > 0 && mounted) {
+      _toast(Loc.t('$added item(s) added by scan', '$added آئٹم اسکین سے بل میں شامل'));
+    }
   }
 
   /// Add to Bill ki Enter wali raah: line add karo; na ho paye to wahin focus rakho.
@@ -884,6 +908,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     setState(() {
       _lines.clear();
       _customerCtrl.clear();
+      _customerPhoneCtrl.clear();
       _discountCtrl.clear();
       _paidCtrl.clear();
       _dueDateMillis = 0;
@@ -962,6 +987,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     // Snapshot for the bill preview — _clearAll() wipes the screen after save.
     final previewLines = List<SaleLine>.of(_lines);
     final previewCustomer = _customerCtrl.text.trim();
+    final previewPhone = _customerPhoneCtrl.text.trim();
     final previewDate = _saleDate;
     final previewMethod = _paymentLabel(totals.paid);
 
@@ -996,6 +1022,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       await _clearDraft();
       _toast('Sale saved: $invoice');
       final shownTotals = totals;
+      await _rememberCustomerPhone(previewCustomer, previewPhone);
       _clearAll();
       await _showBillPreview(
         invoice: invoice,
@@ -1007,6 +1034,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         total: shownTotals.total,
         paid: shownTotals.paid,
         paymentLabel: previewMethod,
+        phone: previewPhone,
         showNew: true,
       );
     } on SaleCreditLimitException catch (e) {
@@ -1185,6 +1213,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       invoice: invoice,
       date: _saleDate,
       customer: _customerCtrl.text.trim(),
+      phone: _customerPhoneCtrl.text.trim(),
       lines: List<SaleLine>.of(_lines),
       subtotal: t.subtotal,
       discount: t.discount,
@@ -1205,6 +1234,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     required double total,
     required double paid,
     required String paymentLabel,
+    String phone = '',
     bool showNew = false,
   }) async {
     if (!mounted) return;
@@ -1223,6 +1253,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         total: total,
         paid: paid,
         paymentMethod: paymentLabel,
+        // Sale screen par likha number (walk-in ho to bhi) — WhatsApp receipt isi par.
+        partyPhone: phone,
       ),
       showNewBill: showNew,
       justSaved: showNew,
@@ -1428,8 +1460,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       _editingIndex = null;
       _clearItemEntry();
       _customerCtrl.text = draft.customerName;
-      _isWholesale = draft.isWholesale;
-        _isShopkeeper = draft.isShopkeeper;
+      _isWholesale = false; // Hanna Footwear: sirf ek sale rate (Retail)
+        _isShopkeeper = false;
       _discountCtrl.text = draft.discountText;
       _paidCtrl.clear();
       _splitPayments = [];
@@ -1853,7 +1885,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         const SingleActivator(LogicalKeyboardKey.f6): () {
           if (_splitPayments.isEmpty) _paidFocus.requestFocus();
         },
-        const SingleActivator(LogicalKeyboardKey.f7): () => _onSaleTypeChanged(_isShopkeeper ? 0 : (_isWholesale ? 2 : 1)),
         const SingleActivator(LogicalKeyboardKey.f8): _toggleAmountMode,
         const SingleActivator(LogicalKeyboardKey.f9): () { if (!_saving) _save(); },
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): () { if (!_saving) _save(); },
@@ -1909,7 +1940,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       _buildTopRow(),
       _buildFirmCard(),
       _buildCustomerCard(),
-      _buildSaleTypeCard(),
       _buildItemEntryCard(),
     ];
 
@@ -2151,39 +2181,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildSaleTypeCard() {
-    final pal = ThemeManager.palette;
-    return _softCard(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(Loc.t('Sale Type', 'سیل کی قسم').toUpperCase(),
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: pal.textMuted)),
-          DropdownButtonHideUnderline(
-            child: DropdownButton<int>(
-              key: _saleTypeKey,
-              isExpanded: true,
-              value: _isShopkeeper ? 2 : (_isWholesale ? 1 : 0),
-              style: TextStyle(fontSize: 18, color: pal.textDark),
-              items: [
-                DropdownMenuItem(value: 0, child: Text(Loc.t('Retail', 'ریٹیل'))),
-                DropdownMenuItem(value: 1, child: Text(Loc.t('Wholesale', 'ہول سیل'))),
-                if (_isShopkeeper) DropdownMenuItem(value: 2, child: Text(Loc.t('Shopkeeper', 'دکاندار'))),
-              ],
-              onChanged: (v) {
-                if (v == null) return;
-                _onSaleTypeChanged(v);
-                // Kotlin: sale type chunte hi Item Name par cursor + keyboard.
-                _focus(_itemFocus);
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _fieldBox({required Widget child}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(color: ThemeManager.palette.fieldFill, borderRadius: BorderRadius.circular(16), border: Border.all(color: ThemeManager.palette.border)),
@@ -2245,6 +2242,22 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
                 onPressed: _promptAddCustomer,
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          // WhatsApp receipt ke liye number (walk-in ka bhi) — save ke baad Bill Preview > WhatsApp isi par.
+          _fieldBox(
+            child: TextField(
+              controller: _customerPhoneCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                hintText: Loc.t('Customer mobile (WhatsApp receipt)', 'کسٹمر موبائل (واٹس ایپ رسید)'),
+                border: InputBorder.none,
+                isDense: true,
+                prefixIcon: const Icon(Icons.phone_android, size: 20),
+                prefixIconConstraints: const BoxConstraints(minWidth: 34),
+                suffixIcon: ContactPickButton(phone: _customerPhoneCtrl, name: _customerCtrl),
+              ),
+            ),
           ),
           _buildCustomerDue(),
         ],
@@ -2368,7 +2381,23 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionLabel(emoji: '➕', label: 'Add Item', accent: ThemeManager.palette.amber),
+          SectionLabel(
+            emoji: '➕',
+            label: 'Add Item',
+            accent: ThemeManager.palette.amber,
+            // Mobile camera se: har scan = 1 joota bill mein, camera agle ke liye khula.
+            trailing: BarcodeScan.supported
+                ? FilledButton.tonalIcon(
+                    onPressed: _scanAndAdd,
+                    icon: const Icon(Icons.qr_code_scanner, size: 18),
+                    label: Text(Loc.t('Scan', 'اسکین')),
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                  )
+                : null,
+          ),
           _fieldBox(
             child: LayoutBuilder(builder: (context, fieldBox) => RawAutocomplete<Product>(
               textEditingController: _itemCtrl,
@@ -2412,10 +2441,19 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
                     _focus(_qtyFocus);
                     return;
                   }
+                  // USB / Bluetooth scanner ne sticker ka code likh kar Enter diya.
+                  if (findProductByScan(_products, t) != null) {
+                    _onScanned(t);
+                    return;
+                  }
                   onSubmit(); // highlighted product chun lo (onSelected qty pe focus dega)
                   if (_pickedProduct == null) _focus(_itemFocus); // match nahi mila
                 },
-                decoration: const InputDecoration(hintText: 'Search a product to sell  (F2)', border: InputBorder.none, isDense: true),
+                decoration: InputDecoration(
+                    hintText: 'Search or scan a product  (F2)',
+                    border: InputBorder.none,
+                    isDense: true,
+                    suffixIcon: BarcodeScan.button(context, _onScanned)),
                 ),
               ),
               optionsViewBuilder: (context, onSelected, options) =>

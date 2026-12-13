@@ -128,16 +128,6 @@ Future<UnitSelection?> showUnitDialog(
                 ),
               );
 
-          // Unit names as Sale shows them: primary first, then secondary, then tertiary.
-          List<String> tierNames() {
-            final names = <String>[primaryCtrl.text.trim().isEmpty ? '—' : primaryCtrl.text.trim()];
-            final sec = secondaryCtrl.text.trim();
-            final ter = tertiaryCtrl.text.trim();
-            if (sec.isNotEmpty) names.add(sec);
-            if (sec.isNotEmpty && ter.isNotEmpty) names.add(ter);
-            return names;
-          }
-
           void trySave() {
             final p = primaryCtrl.text.trim();
             var s = secondaryCtrl.text.trim().isEmpty ? 'None' : secondaryCtrl.text.trim();
@@ -274,32 +264,7 @@ Future<UnitSelection?> showUnitDialog(
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          _UnitCard(
-                            emoji: '✔',
-                            label: Loc.t('Default Unit for Sale Screen', 'سیل اسکرین کے لیے ڈیفالٹ یونٹ'),
-                            accent: ThemeManager.palette.purple,
-                            child: _DefaultUnitChips(
-                              hint: Loc.t('Auto picks it for you. Choose one yourself if you want the Sale screen to always start with a specific unit.', 'آٹو خود بخود منتخب کرتا ہے۔ اگر ہمیشہ کوئی خاص یونٹ دکھانا ہو تو خود منتخب کریں'),
-                              tierNames: tierNames(),
-                              selected: chosenDefaultUnitIndex,
-                              accent: ThemeManager.palette.purple,
-                              onSelected: (i) => setState(() => chosenDefaultUnitIndex = i),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _UnitCard(
-                            emoji: '⚡',
-                            label: Loc.t('Default Unit for Quick Sale', 'فوری سیل کے لیے ڈیفالٹ یونٹ'),
-                            accent: ThemeManager.palette.teal,
-                            child: _DefaultUnitChips(
-                              hint: Loc.t('Can differ from the Sale screen default — the smaller unit is often what is sold in Quick Sale.', 'اوپر سیل اسکرین کے ڈیفالٹ سے مختلف ہو سکتا ہے — چونکہ فوری سیل میں عام طور پر چھوٹا یونٹ زیادہ استعمال ہوتا ہے'),
-                              tierNames: tierNames(),
-                              selected: chosenQuickSaleDefaultUnitIndex,
-                              accent: ThemeManager.palette.teal,
-                              onSelected: (i) => setState(() => chosenQuickSaleDefaultUnitIndex = i),
-                            ),
-                          ),
+                          // Hanna Footwear: "Default Unit" (Sale / Quick Sale) ke chunao hataye — Auto hi kaafi (saada).
                           if (errorText != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 12),
@@ -393,65 +358,3 @@ class _UnitCard extends StatelessWidget {
 }
 
 
-/// "Auto | Carton | Dozen | Pcs" chip row. Index -1 = Auto, otherwise an index
-/// into [tierNames] (primary first) — same order as `saleUnitChoices()`.
-class _DefaultUnitChips extends StatelessWidget {
-  final String hint;
-  final List<String> tierNames;
-  final int selected;
-  final Color accent;
-  final ValueChanged<int> onSelected;
-
-  const _DefaultUnitChips({
-    required this.hint,
-    required this.tierNames,
-    required this.selected,
-    required this.accent,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // A pinned tier that no longer exists shows as Auto.
-    final current = (selected >= 0 && selected < tierNames.length) ? selected : -1;
-    final options = <MapEntry<int, String>>[
-      MapEntry(-1, Loc.t('Auto', 'آٹو')),
-      for (var i = 0; i < tierNames.length; i++) MapEntry(i, tierNames[i]),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 12),
-          child: Text(hint, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final o in options)
-              GestureDetector(
-                onTap: () => onSelected(o.key),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: o.key == current ? accent : ThemeManager.palette.cardWhite,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: accent),
-                  ),
-                  child: Text(
-                    o.value,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: o.key == current ? Colors.white : accent,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}

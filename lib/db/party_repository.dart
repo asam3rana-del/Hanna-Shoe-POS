@@ -374,6 +374,16 @@ class PartyRepository {
     await CustomerRepository.instance.refresh();
   }
 
+  /// Sirf phone (Sale screen ka WhatsApp number) — baqi row (balance waghera) nahi chhedti.
+  Future<void> updateCustomerPhone(int id, String phone) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      await txn.update('customers', {'phone': phone.trim(), 'updatedAt': _now(), 'dirty': 1}, where: 'id = ?', whereArgs: [id]);
+      await SyncQueueHelper.enqueueCustomer(txn, id);
+    });
+    await CustomerRepository.instance.refresh();
+  }
+
   Future<void> updateSupplier(Supplier supplier) async {
     if (supplier.id == null) throw ArgumentError('updateSupplier: id missing');
     final db = await AppDatabase.instance.database;

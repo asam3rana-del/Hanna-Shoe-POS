@@ -388,9 +388,7 @@ class _ProductScreenState extends State<ProductScreen> {
         product.shopkeeperPrice != existing.shopkeeperPrice;
     if (ratesTouched && product.cost > 0) {
       final low = <String>[
-        if (product.salePrice > 0 && product.salePrice < product.cost) Loc.t('Retail', 'ریٹیل'),
-        if (product.wholesalePrice > 0 && product.wholesalePrice < product.cost) Loc.t('Wholesale', 'ہول سیل'),
-        if (product.shopkeeperPrice > 0 && product.shopkeeperPrice < product.cost) Loc.t('Shopkeeper', 'دکاندار'),
+        if (product.salePrice > 0 && product.salePrice < product.cost) Loc.t('Sale', 'سیل'),
       ];
       if (low.isNotEmpty) {
         final ok = await showDialog<bool>(
@@ -795,9 +793,8 @@ class _ProductScreenState extends State<ProductScreen> {
               SectionLabel(emoji: '💰', label: Loc.t('Pricing', 'قیمتیں'), accent: ThemeManager.palette.amber),
               PremiumLabeledField(emoji: '🛒', label: Loc.t('Purchase Rate', 'خریداری کی قیمت'), accent: ThemeManager.palette.amber, controller: _costCtrl),
               const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '📦', label: Loc.t('Wholesale Sale Rate', 'تھوک فروخت کی قیمت'), accent: ThemeManager.palette.blue, controller: _wholesaleCtrl),
-              const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '🏪', label: Loc.t('Retail Sale Rate', 'پرچون فروخت کی قیمت'), accent: ThemeManager.palette.teal, controller: _saleCtrl),
+              // Hanna Footwear: ek hi sale rate (Wholesale rate hataya).
+              PremiumLabeledField(emoji: '🏷️', label: Loc.t('Sale Rate', 'سیل ریٹ'), accent: ThemeManager.palette.teal, controller: _saleCtrl),
               const SizedBox(height: 12),
               // Hanna Footwear: Shopkeeper rate, Bulk rates aur Expiry form se hataye (saada); purani values mehfooz rehti hain.
               _buildOpeningStockRow(),
@@ -1058,9 +1055,7 @@ class _ProductCard extends StatelessWidget {
             children: [
               Expanded(child: _priceChip('🛒', Loc.t('Purchase', 'خریداری'), product.cost, ThemeManager.palette.textMuted)),
               const SizedBox(width: 6),
-              Expanded(child: _priceChip('📦', Loc.t('Wholesale', 'تھوک'), product.wholesalePrice, ThemeManager.palette.blue)),
-              const SizedBox(width: 6),
-              Expanded(child: _priceChip('🏪', Loc.t('Retail', 'پرچون'), product.salePrice, ThemeManager.palette.teal)),
+              Expanded(child: _priceChip('🏷️', Loc.t('Sale', 'سیل'), product.salePrice, ThemeManager.palette.teal)),
             ],
           ),
           if (product.secondaryUnit.isNotEmpty) ...[

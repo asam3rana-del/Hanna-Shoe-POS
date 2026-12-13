@@ -55,6 +55,9 @@ dependencies:
   print_bluetooth_thermal: ^1.1.4          # 58/80mm Bluetooth ESC/POS printer
   permission_handler: ^11.3.1              # Android 12+ Bluetooth permission
   image_picker: ^1.1.2                     # party photo: camera / gallery
+  # Sale / Purchase mein camera se barcode scan (lib/services/barcode_scan.dart). APK mein ML model nahi aata
+  # (tools/android_fix.sh: dev.steenbakker.mobile_scanner.useUnbundled=true).
+  mobile_scanner: ^7.0.1
 
   # Phase 6 — Parties: contact picker (Kotlin PartyActivity.openContactPicker)
   flutter_contacts: ^1.1.9+2               # phone field ka contact picker

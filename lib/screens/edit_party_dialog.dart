@@ -73,20 +73,7 @@ Future<bool> showEditCustomerDialog(BuildContext context, Customer c) async {
                   decoration: _dlgDeco(Loc.t('Opening Balance (empty = 0)', 'ابتدائی بیلنس (خالی = 0)'))),
               if (canEditStuck) ...[
                 const SizedBox(height: 10),
-                // Rate-type: sale mein is customer ko chunte hi rate khud isi hisab se lagta hai.
-                DropdownButtonFormField<String>(
-                  key: ValueKey<Object?>(const ['', 'retail', 'wholesale', 'shopkeeper'].contains(rateType) ? rateType : ''), initialValue: const ['', 'retail', 'wholesale', 'shopkeeper'].contains(rateType) ? rateType : '',
-                  isExpanded: true,
-                  decoration: _dlgDeco(Loc.t('Rate Type', 'ریٹ کی قسم')),
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(Loc.t('Follow bill (default)', 'بل کے مطابق (ڈیفالٹ)'))),
-                    DropdownMenuItem(value: 'retail', child: Text(Loc.t('Retail', 'ریٹیل'))),
-                    DropdownMenuItem(value: 'wholesale', child: Text(Loc.t('Wholesale', 'ہول سیل'))),
-                    DropdownMenuItem(value: 'shopkeeper', child: Text(Loc.t('Shopkeeper (lowest margin)', 'دکاندار (کم ترین مارجن)'))),
-                  ],
-                  onChanged: (v) => setLocal(() => rateType = v ?? ''),
-                ),
-                const SizedBox(height: 10),
+                // Hanna Footwear: Rate Type nahi (ek hi sale rate).
                 // Default muddat: udhaar bill par due date = bill date + itne din (sale mein badal sakte hain).
                 TextField(
                     controller: dueDays,

@@ -731,16 +731,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             icon: Icons.add_box_outlined,
             label: Loc.t('New Article', 'نیا آرٹیکل'),
             onTap: () => _push(const ShoeArticleFormScreen())),
-      GoldPill(
-          icon: Icons.qr_code_2,
-          label: Loc.t('Stickers', 'اسٹیکر'),
-          outlined: true,
-          onTap: () => _push(const LabelPrintScreen())),
-      GoldPill(
-          icon: Icons.straighten,
-          label: Loc.t('Sizes', 'سائز'),
-          outlined: true,
-          onTap: () => _push(const ShoeSizeReportScreen())),
+      // Stickers / Sizes neeche grid mein hain (dobara nahi).
     ]);
 
     if (wide) {
@@ -906,24 +897,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         soft: p.flatCoralBg,
         onTap: () => _push(const PartyDashboardScreen()),
       ),
-      KpiTile(
-        icon: Icons.grid_view_outlined,
-        label: Loc.t('Pairs in stock', 'سٹاک میں جوڑے'),
-        value: _n(_pairs),
-        hint: Loc.t('${_articles.length} articles', '${_articles.length} آرٹیکل'),
-        color: p.flatPinkFg,
-        soft: p.flatPinkBg,
-        onTap: () => _push(const ShoeArticlesScreen()),
-      ),
-      if (_today?.profit != null)
-        KpiTile(
-          icon: Icons.trending_up,
-          label: Loc.t("Today's profit", 'آج کا منافع'),
-          value: _rs(_today!.profit!),
-          hint: Loc.t('Sale − cost of goods', 'سیل − مال کی لاگت'),
-          color: p.flatAmberFg,
-          soft: p.flatAmberBg,
-        ),
+      // Hanna Footwear: Profit dashboard se hataya; "Pairs in stock" aur "Sizes finished" upar hero mein hain
+      // (dobara nahi).
       if (_am.contains(Session.role))
         KpiTile(
           icon: Icons.inventory_2_outlined,
@@ -934,15 +909,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           soft: p.flatAmberBg,
           onTap: () => _push(const ShoeArticlesScreen()),
         ),
-      KpiTile(
-        icon: Icons.straighten,
-        label: Loc.t('Sizes finished', 'ختم سائز'),
-        value: '$_sizesOut',
-        hint: Loc.t('${_restock.length} articles to restock', '${_restock.length} آرٹیکل منگوانے ہیں'),
-        color: p.red,
-        soft: p.flatCoralBg,
-        onTap: () => _push(const ShoeSizeReportScreen()),
-      ),
     ];
     return LayoutBuilder(builder: (context, c) {
       final n = cols < 2 ? 2 : (cols > 3 ? 3 : cols);
