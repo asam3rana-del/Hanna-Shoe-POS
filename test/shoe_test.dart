@@ -61,6 +61,13 @@ void main() {
       expect(parseSizes('10 9 8'), ['8', '9', '10']);
       expect(parseSizes('S, M, 8'), ['8', 'M', 'S']);
       expect(parseSizes(''), isEmpty);
+      // Bachon ke size presets
+      for (final v in shoeSizePresets.values) {
+        expect(parseSizes(v), isNotEmpty);
+      }
+      expect(parseSizes(shoeSizePresets['Kids 1–5']!), ['1', '2', '3', '4', '5']);
+      expect(parseSizes(shoeSizePresets['Kids 11–13']!), ['11', '12', '13']);
+      expect(parseSizes(shoeSizePresets['Kids 22–39']!).length, 18);
     });
 
     test('parseColors trims, capitalises, de-duplicates', () {
