@@ -21,6 +21,7 @@ import '../services/barcode_scan.dart';
 import '../services/purchase_hold_recall.dart';
 import '../services/session.dart';
 import '../utils/barcode_match.dart';
+import 'shoe_purchase_grid_screen.dart';
 import '../utils/bill_doc.dart';
 import 'bill_preview_screen.dart';
 import '../utils/input_validation.dart';
@@ -632,6 +633,40 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
     });
     _saveDraftSoon();
     _itemFocus.requestFocus();
+  }
+
+  /// "Article se": size chart (rang x size) mein pairs — har khana ek bill line. Wahi joota + wahi rate
+  /// pehle se bill mein ho to us line ki qty barh jati hai.
+  Future<void> _addFromArticle() async {
+    final lines = await ShoePurchaseGridScreen.open(context);
+    if (lines == null || lines.isEmpty || !mounted) return;
+    var pairs = 0.0;
+    setState(() {
+      for (final l in lines) {
+        pairs += l.qty;
+        final i = _lines.indexWhere(
+            (x) => x.barcode == l.barcode && x.unit == l.unit && (x.rate - l.rate).abs() < 0.001 && x.retailRate == l.retailRate);
+        if (i >= 0) {
+          final old = _lines[i];
+          final q = old.qty + l.qty;
+          _lines[i] = PurchaseLine(
+            itemName: old.itemName,
+            barcode: old.barcode,
+            qty: q,
+            unit: old.unit,
+            rate: old.rate,
+            amount: q * old.rate,
+            retailRate: old.retailRate,
+            wholesaleRate: old.wholesaleRate,
+            shopkeeperRate: old.shopkeeperRate,
+          );
+        } else {
+          _lines.add(l);
+        }
+      }
+    });
+    _saveDraftSoon();
+    _toast(Loc.t('${lines.length} sizes • ${pairs.round()} pairs added', '${lines.length} سائز • ${pairs.round()} جوڑے شامل'));
   }
 
   void _editLine(int i) {
@@ -1945,10 +1980,25 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              editing ? '✏️  ${Loc.t('Edit Line', 'لائن میں ترمیم')}' : '➕  ${Loc.t('Add Item', 'آئٹم شامل کریں')}',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _kGreen),
-            ),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                  editing ? '✏️  ${Loc.t('Edit Line', 'لائن میں ترمیم')}' : '➕  ${Loc.t('Add Item', 'آئٹم شامل کریں')}',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _kGreen),
+                ),
+              ),
+              // Ek article ke saare rang / size ek dafa mein (size chart mein sirf pairs likhein).
+              if (!editing)
+                FilledButton.tonalIcon(
+                  onPressed: _addFromArticle,
+                  icon: const Icon(Icons.grid_view_outlined, size: 18),
+                  label: Text(Loc.t('By article', 'آرٹیکل سے')),
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                ),
+            ]),
           ),
           _kInner(
             label: Loc.t('Item Name', 'آئٹم کا نام'),

@@ -17,7 +17,8 @@ Article kholein: har rang (line) aur size (column) ke pairs. **Laal** = khatam, 
 ## 3. Bechna, maal mangwana, wapsi
 - **Sale:** sticker scan karein ya search `821 black 8`. Bill par naam `821 Black #8`.
   Stock na bhi ho to sale ho jati hai (koi rukawat ya warning nahi) — stock minus mein jata hai, Purchase se theek ho jata hai.
-- **Purchase:** naya maal isi tarah (scan / search) — supplier ka khata bhi.
+- **Purchase:** naya maal isi tarah (scan / search) — supplier ka khata bhi. Ek article ke bohat se size: Purchase › **By article**
+  › article chunein › rang x size chart mein sirf pairs likhein (khane ke neeche chhota number = abhi ka stock) › saare sizes ek dafa mein bill mein.
 - **Size Exchange** (Admin): Dashboard › Size Exchange › bill chunein › wapas aane wala joota › naya size / rang.
   Purana joota stock mein, naya nayi bill par. Screen batati hai customer se **lena** hai ya **dena** hai.
   Asal bill udhaar thi to nayi bill bhi usi customer ke khate mein.
