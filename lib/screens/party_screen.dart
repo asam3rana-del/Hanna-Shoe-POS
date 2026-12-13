@@ -320,122 +320,10 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
 
   // ------------------------------------------------------------------ maintenance chips
 
-  Future<void> _fixBalances() async {
-    final ok = await _confirm(
-      Loc.t('Recalculate Balances', 'بیلنس دوبارہ شمار کریں'),
-      Loc.t(
-          "This checks every customer's and supplier's balance against their actual bills and payments, and fixes any that don't match. Continue?",
-          'یہ ہر کسٹمر اور سپلائر کا بیلنس ان کے اصل بلوں اور ادائیگیوں سے ملا کر چیک کرے گا، اور جو میل نہیں کھاتے انہیں ٹھیک کر دے گا۔ جاری رکھیں؟'),
-      Loc.t('Recalculate', 'دوبارہ شمار کریں'),
-    );
-    if (!ok) return;
-    await _runBusy(() async {
-      final r = await PartyRepository.instance.recalculateBalances();
-      if (!mounted) return;
-      _toast(r.customersFixed + r.suppliersFixed == 0
-          ? Loc.t('All balances already correct', 'تمام بیلنس پہلے ہی درست ہیں')
-          : Loc.t('Fixed ${r.customersFixed} customer(s), ${r.suppliersFixed} supplier(s)',
-              '${r.customersFixed} کسٹمرز اور ${r.suppliersFixed} سپلائرز کا بیلنس ٹھیک ہو گیا'));
-      await _reload();
-    });
-  }
-
-  Future<void> _mergeDuplicates() async {
-    final ok = await _confirm(
-      Loc.t('Merge Duplicates', 'ڈپلیکیٹ ملائیں'),
-      Loc.t(
-          "This finds customers/suppliers that share the exact same name, combines their purchase/sale history and balance into one record, and deletes the extra copy. This can't be undone. Continue?",
-          'یہ ایک جیسے نام والے کسٹمرز/سپلائرز کو ڈھونڈ کر ان کی خرید/فروخت کی تاریخ اور بیلنس ایک ریکارڈ میں ملا دے گا، اور اضافی کاپی حذف کر دے گا۔ یہ واپس نہیں ہو سکتا۔ جاری رکھیں؟'),
-      Loc.t('Merge', 'ملائیں'),
-      destructive: true,
-    );
-    if (!ok) return;
-    await _runBusy(() async {
-      final r = await PartyRepository.instance.mergeDuplicateParties();
-      if (!mounted) return;
-      _toast(r.customersMerged + r.suppliersMerged == 0
-          ? Loc.t('No duplicates found', 'کوئی ڈپلیکیٹ نہیں ملا')
-          : Loc.t('Merged ${r.customersMerged} customer(s), ${r.suppliersMerged} supplier(s)',
-              '${r.customersMerged} کسٹمرز اور ${r.suppliersMerged} سپلائرز ملا دیے گئے'));
-      await _reload();
-    });
-  }
-
   String _cleanedMessage(String enOne, String urOne, CleanupPaymentsResult r) => Loc.t(
         'Removed ${r.paymentsRemoved} $enOne payment(s). Fixed ${r.recalc.customersFixed} customer(s), ${r.recalc.suppliersFixed} supplier(s)',
         '${r.paymentsRemoved} $urOne ادائیگیاں حذف ہو گئیں۔ ${r.recalc.customersFixed} کسٹمرز اور ${r.recalc.suppliersFixed} سپلائرز کا بیلنس ٹھیک ہو گیا',
       );
-
-  Future<void> _cleanupPayments() async {
-    await _runBusy(() async {
-      final groups = await PartyRepository.instance.findDuplicatePayments();
-      if (!mounted) return;
-      if (groups.isEmpty) {
-        _toast(Loc.t('No duplicate payments found', 'کوئی ڈپلیکیٹ ادائیگی نہیں ملی'));
-        return;
-      }
-      final totalRows = groups.fold<int>(0, (a, g) => a + g.remove.length);
-      final totalAmount = groups.fold<double>(0, (a, g) => a + g.removeTotal);
-      final lines = groups.map((g) {
-        final ref = g.reference.length > 24 ? g.reference.substring(0, 24) : g.reference;
-        return '• ${g.partyName} ($ref) — ${g.remove.length} × ${_rs(g.removeTotal / g.remove.length)}';
-      }).join('\n');
-      final ok = await _confirm(
-        Loc.t('Cleanup Payments', 'ادائیگیاں صاف کریں'),
-        Loc.t(
-            "Found $totalRows leftover duplicate payment(s) totalling ${_rs(totalAmount)}:\n\n$lines\n\nEach of these is an old row a bill edit left behind before the sync fix — the one correct payment for each bill is kept, only the extra copies above are removed. Balances will be corrected afterward. This can't be undone. Continue?",
-            'بل ایڈٹ کے دوران sync fix سے پہلے رہ جانے والی $totalRows پرانی ڈپلیکیٹ ادائیگیاں ملیں، مجموعی رقم ${_rs(totalAmount)}:\n\n$lines\n\nہر بل کی ایک درست ادائیگی رکھی جائے گی، صرف اضافی کاپیاں حذف ہوں گی۔ اس کے بعد بیلنس ٹھیک کر دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔ جاری رکھیں؟'),
-        Loc.t('Clean Up', 'صاف کریں'),
-        destructive: true,
-      );
-      if (!ok || !mounted) return;
-      // Wahi groups jo preview mein dikhaye gaye.
-      final r = await PartyRepository.instance.cleanupDuplicatePayments(groups);
-      if (!mounted) return;
-      _toast(
-          r.paymentsRemoved == 0
-              ? Loc.t('No duplicate payments found', 'کوئی ڈپلیکیٹ ادائیگی نہیں ملی')
-              : _cleanedMessage('duplicate', 'ڈپلیکیٹ', r),
-          seconds: 5);
-      await _reload();
-    });
-  }
-
-  Future<void> _cleanupOrphaned() async {
-    await _runBusy(() async {
-      final payments = await PartyRepository.instance.findOrphanedPayments();
-      if (!mounted) return;
-      if (payments.isEmpty) {
-        _toast(Loc.t('No orphaned payments found', 'کوئی بے مالک ادائیگی نہیں ملی'));
-        return;
-      }
-      final cNames = {for (final c in _customers) c.id: c.name};
-      final sNames = {for (final s in _suppliers) s.id: s.name};
-      final total = payments.fold<double>(0, (a, p) => a + p.amount);
-      final lines = payments.map((p) {
-        final name = (p.partyType == 'customer' ? cNames[p.partyId] : sNames[p.partyId]) ?? '#${p.partyId}';
-        final ref = p.reference.length > 24 ? p.reference.substring(0, 24) : p.reference;
-        return '• $name ($ref) — ${_rs(p.amount)}';
-      }).join('\n');
-      final ok = await _confirm(
-        Loc.t('Cleanup Orphaned Payments', 'بے مالک ادائیگیاں صاف کریں'),
-        Loc.t(
-            "Found ${payments.length} orphaned payment(s) totalling ${_rs(total)}:\n\n$lines\n\nEach of these is a bill-payment row whose purchase/sale bill was deleted by an old app version before it cleaned up this row too — it's being wrongly counted as real money, throwing that party's balance the wrong way. Balances will be corrected afterward. This can't be undone. Continue?",
-            'ان میں سے ہر ایک اس بل کی ادائیگی ہے جس کا purchase/sale پرانی ایپ ورژن سے حذف ہوا تھا مگر یہ ادائیگی حذف نہیں ہوئی — یہ غلطی سے اصل رقم شمار ہو رہی ہے اور پارٹی کا بیلنس غلط سمت دکھا رہی ہے۔ اس کے بعد بیلنس ٹھیک کر دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔ جاری رکھیں؟'),
-        Loc.t('Clean Up', 'صاف کریں'),
-        destructive: true,
-      );
-      if (!ok || !mounted) return;
-      final r = await PartyRepository.instance.cleanupOrphanedPayments(payments);
-      if (!mounted) return;
-      _toast(
-          r.paymentsRemoved == 0
-              ? Loc.t('No orphaned payments found', 'کوئی بے مالک ادائیگی نہیں ملی')
-              : _cleanedMessage('orphaned', 'بے مالک', r),
-          seconds: 5);
-      await _reload();
-    });
-  }
 
   // ------------------------------------------------------------------ history dialogs
 
@@ -873,8 +761,6 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
           ),
         );
 
-    // Maintenance chips kaam ke dauran (busy) band rehte hain — double-tap guard.
-    VoidCallback? guard(VoidCallback f) => _busy ? null : f;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(children: [

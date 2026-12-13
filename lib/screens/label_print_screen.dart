@@ -152,7 +152,7 @@ class _LabelPrintScreenState extends State<LabelPrintScreen> {
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
               child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text(Loc.t('Rate:', 'ریٹ:'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                for (final r in _Rate.values)
+                for (final r in const [_Rate.sale, _Rate.none]) // Hanna Footwear: Wholesale nahi
                   ChoiceChip(
                     label: Text(switch (r) {
                       _Rate.sale => Loc.t('Sale', 'سیل'),

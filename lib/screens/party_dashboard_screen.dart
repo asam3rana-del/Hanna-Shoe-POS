@@ -443,8 +443,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
             line(Loc.t('Unit', 'یونٹ'), pr.unit),
             line(Loc.t('Current Stock', 'موجودہ اسٹاک'), pr.formatStockBreakdown()),
             if (_canSeeCost) line(Loc.t('Purchase Rate', 'خرید ریٹ'), _rs(pr.cost), _orange),
-            line(Loc.t('Retail Sale Rate', 'ریٹیل ریٹ'), _rs(pr.salePrice), _blue),
-            line(Loc.t('Wholesale Rate', 'ہول سیل ریٹ'), _rs(pr.wholesalePrice), _purple),
+            line(Loc.t('Sale Rate', 'سیل ریٹ'), _rs(pr.salePrice), _blue),
             Divider(color: p.border),
             line(Loc.t('Total Sold (all-time)', 'کل فروخت'), '${c.soldQty} · ${_rs(c.soldAmt)}', _green),
             if (_canSeeCost)
@@ -936,11 +935,6 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('${Loc.t('Wholesale Rate', 'ہول سیل ریٹ')}: ${_rs(pr.wholesalePrice)}',
-                  style: TextStyle(fontSize: 11.5, color: _purple)),
-            ),
-            Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(children: [
                 Expanded(
@@ -1069,8 +1063,7 @@ class _EditRatesDialogState extends State<_EditRatesDialog> {
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _field(Loc.t('Purchase Rate', 'خرید ریٹ'), _cost),
-          _field(Loc.t('Retail Sale Rate', 'ریٹیل ریٹ'), _sale),
-          _field(Loc.t('Wholesale Rate', 'ہول سیل ریٹ'), _wholesale),
+          _field(Loc.t('Sale Rate', 'سیل ریٹ'), _sale),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
