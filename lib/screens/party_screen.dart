@@ -318,12 +318,6 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
     });
   }
 
-  // ------------------------------------------------------------------ maintenance chips
-
- $enOne payment(s). Fixed ${r.recalc.customersFixed} customer(s), ${r.recalc.suppliersFixed} supplier(s)',
-        '${r.paymentsRemoved} $urOne ادائیگیاں حذف ہو گئیں۔ ${r.recalc.customersFixed} کسٹمرز اور ${r.recalc.suppliersFixed} سپلائرز کا بیلنس ٹھیک ہو گیا',
-      );
-
   // ------------------------------------------------------------------ history dialogs
 
   Future<void> _showCustomerHistory(Customer c) async {
