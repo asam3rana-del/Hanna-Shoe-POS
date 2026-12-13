@@ -2,7 +2,7 @@
 
 Shoe store (joota dukaan / "shoe point") ka executive POS: Android + iPad/iOS + Windows. Hanna Software Series ki **alag app**:
 Android / iOS `com.hannasolutions.shoes`, Windows data `%APPDATA%\Hanna Solutions\Hanna Footwear`,
-installer `HannaFootwear-Setup-<version>.exe` (apna AppId). Series ki baqi apps ke saath ek hi phone / PC par chal sakti hai.
+installer `HannaFootwear-Setup.exe` (apna AppId). Series ki baqi apps ke saath ek hi phone / PC par chal sakti hai.
 Base: Hanna Bakery POS (bakery ke orders / production / wastage hata kar shoe modules).
 
 ## Shoe modules
@@ -55,7 +55,7 @@ Bakery wali key / license yahan nahi chalta. Private key `hanna_shoe_license_pri
 - `pubspec.lock` repo mein hai; CI lock check karta hai.
 
 ## Windows (PC)
-- Artifact: `HannaFootwear-Setup-<version>.exe` (installer) aur `Hanna-Shoe-POS-windows.zip` (portable).
+- Artifact: `HannaFootwear-Setup.exe` (installer) aur `Hanna-Shoe-POS-windows.zip` (portable).
 - VC++ runtime bundle, Windows 10/11 64-bit, admin ki zaroorat nahi, ek waqt mein ek hi app (DB mehfooz).
 - Data `%APPDATA%\Hanna Solutions\Hanna Footwear` — uninstall / update par nahi mitta; naam **kabhi na badlein**.
 - PC par: sidebar menu, text size (Ctrl + / −), shortcuts (F1). Bluetooth printer / notifications / background sync nahi.

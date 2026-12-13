@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_info.dart';
+import '../services/app_update.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/shoe_premium.dart';
@@ -99,6 +100,14 @@ class AboutScreen extends StatelessWidget {
                 sub: AppInfo.supportEmail,
                 onTap: () => _open(context,
                     Uri(scheme: 'mailto', path: AppInfo.supportEmail, query: 'subject=${AppInfo.appName} support')),
+              ),
+              _Tile(
+                icon: Icons.system_update_outlined,
+                color: p.navyInk,
+                soft: p.savedHighlightBg,
+                title: Loc.t('Check for update', 'اپڈیٹ چیک کریں'),
+                sub: version,
+                onTap: () => AppUpdate.checkNow(context),
               ),
             ]),
             PremiumSection(Loc.t('PRIVACY & DATA', 'پرائیویسی اور ڈیٹا')),

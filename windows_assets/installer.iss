@@ -1,5 +1,5 @@
 ; Hanna Footwear — Windows installer (Inno Setup 6).
-; CI chalata hai:  ISCC.exe /DAppVersion=1.0.0 /DSourceDir=<Release folder> /DOutDir=<output> windows_assets\installer.iss
+; CI chalata hai:  ISCC.exe /DAppVersion=1.0.0.<run> /DSourceDir=<Release folder> /DOutDir=<output> windows_assets\installer.iss
 ;
 ; - Admin ki zaroorat nahi: user ke apne folder (%LOCALAPPDATA%\Programs\Hanna Footwear) mein install hota hai.
 ; - Visual C++ runtime DLLs Release folder mein pehle se hain (build.yml), is liye alag install nahi chahiye.
@@ -34,14 +34,15 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutDir}
-OutputBaseFilename=HannaFootwear-Setup-{#AppVersion}
+; Naam fix — app ke andar update (lib/services/app_update.dart) aur publish-update isi naam ko dhoondte hain.
+OutputBaseFilename=HannaFootwear-Setup
 SetupIconFile=app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ; Chalti app band karwa kar update kare (DB file lock na rahe).
-CloseApplications=yes
+CloseApplications=force
 RestartApplications=no
 
 [Languages]
@@ -59,4 +60,4 @@ Name: "{group}\{#AppName} Uninstall"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Hanna Footwear abhi kholein"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Hanna Footwear abhi kholein"; Flags: nowait postinstall
