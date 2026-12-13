@@ -320,8 +320,7 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
 
   // ------------------------------------------------------------------ maintenance chips
 
-  String _cleanedMessage(String enOne, String urOne, CleanupPaymentsResult r) => Loc.t(
-        'Removed ${r.paymentsRemoved} $enOne payment(s). Fixed ${r.recalc.customersFixed} customer(s), ${r.recalc.suppliersFixed} supplier(s)',
+ $enOne payment(s). Fixed ${r.recalc.customersFixed} customer(s), ${r.recalc.suppliersFixed} supplier(s)',
         '${r.paymentsRemoved} $urOne ادائیگیاں حذف ہو گئیں۔ ${r.recalc.customersFixed} کسٹمرز اور ${r.recalc.suppliersFixed} سپلائرز کا بیلنس ٹھیک ہو گیا',
       );
 
