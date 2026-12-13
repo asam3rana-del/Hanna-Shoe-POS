@@ -148,6 +148,31 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
+      # Gradle Plugin Portal kabhi Kotlin ki POM theek nahi deta ("Could not parse POM … plugins.gradle.org",
+      # "Could not find kotlin-stdlib") — Flutter ka apna gradle build bhi fail. Har build (Flutter ka bhi) ko
+      # Maven Central / Google pehle dikhao; Portal sirf aakhri raasta.
+      - name: Gradle repos (Maven Central pehle)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/hanna-repos.gradle <<'GRADLE'
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  mavenCentral()
+                  google()
+                  gradlePluginPortal()
+              }
+          }
+          allprojects {
+              buildscript {
+                  repositories {
+                      mavenCentral()
+                      google()
+                  }
+              }
+          }
+          GRADLE
+          cat ~/.gradle/init.d/hanna-repos.gradle
+
       # App icon: Hanna Software Series ka Shoes icon (app_icon/hanna_shoe_icon.svg se bane PNG).
       # Purane phones: mipmap-*/ic_launcher.png. Android 8+: adaptive icon (royal blue background + H/juta foreground).
       - name: Set Android app icon (Hanna Footwear)
