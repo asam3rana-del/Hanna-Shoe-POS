@@ -11,7 +11,6 @@ import '../screens/label_print_screen.dart';
 import '../screens/shoe_articles_screen.dart';
 import '../screens/shoe_exchange_screen.dart';
 import '../screens/shoe_size_report_screen.dart';
-import '../screens/daily_bills_screen.dart';
 import '../screens/day_book_screen.dart';
 import '../screens/expense_screen.dart';
 import '../screens/items_screen.dart';
@@ -21,7 +20,6 @@ import '../screens/purchase_screen.dart';
 import '../screens/reports_screen.dart';
 import '../screens/sale_screen.dart';
 import '../screens/settings_screen.dart';
-import '../screens/stock_report_screen.dart';
 import '../license/license_service.dart';
 import '../widgets/hanna_shoe_logo.dart';
 import '../services/app_lock.dart';
@@ -168,12 +166,9 @@ class _DesktopShellState extends State<DesktopShell> {
     return [
       const _NavItem('dashboard', 'Dashboard', 'ڈیش بورڈ', Icons.space_dashboard_outlined),
       _NavItem('sale', 'Sale', 'سیل', Icons.shopping_cart_outlined, () => const SaleScreen()),
-      _NavItem('quick_sale', 'Quick Sale', 'کوئیک سیل', Icons.timer_outlined, () => const SaleScreen(openQuickSale: true)),
       if (role == 'admin')
         _NavItem('purchase', 'Purchase', 'خریداری', Icons.inventory_2_outlined,
             () => const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
-      if (am.contains(role))
-        _NavItem('daily_bills', 'Daily Bills', 'روزانہ بلز', Icons.receipt_long_outlined, () => const DailyBillsScreen()),
       _NavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
           () => const PartyDashboardScreen()),
       _NavItem('articles', 'Shoe Articles', 'جوتوں کے آرٹیکل', Icons.grid_view_outlined, () => const ShoeArticlesScreen()),
@@ -182,8 +177,6 @@ class _DesktopShellState extends State<DesktopShell> {
       _NavItem('sizes', 'Size Stock', 'سائز سٹاک', Icons.straighten, () => const ShoeSizeReportScreen()),
       _NavItem('labels', 'Barcode Stickers', 'بارکوڈ اسٹیکر', Icons.qr_code_2, () => const LabelPrintScreen()),
       _NavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
-      _NavItem('low_stock', 'Low Stock', 'کم اسٹاک', Icons.warning_amber_rounded,
-          () => const StockReportScreen(lowStockOnly: true)),
       _NavItem('day_book', 'Day book', 'روزنامچہ', Icons.menu_book_outlined, () => const DayBookScreen()),
       if (Permissions.canAnyReport())
         _NavItem('reports', 'Reports', 'رپورٹس', Icons.trending_up, () => const ReportsScreen()),

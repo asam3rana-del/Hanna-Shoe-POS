@@ -4,17 +4,13 @@ import '../db/reports_repository.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import 'balance_sheet_screen.dart';
-import 'expiry_report_screen.dart';
 import 'history_screen.dart';
 import 'inventory_insights_screen.dart';
 import 'monthly_screen.dart';
-import 'daily_bills_screen.dart';
 import 'party_reports_screen.dart';
 import 'payments_screen.dart';
-import 'rate_comparison_screen.dart';
 import 'shoe_size_report_screen.dart';
 import 'returns_report_screen.dart';
-import 'stock_audit_screen.dart';
 import 'stock_movement_screen.dart';
 import 'stock_report_screen.dart';
 import '../services/permissions.dart';
@@ -130,7 +126,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 30),
           children: [
             _header(p),
-            if (_anyOf(const ['sale_history', 'purchase_history', 'daily_bills', 'monthly', 'rate_comparison']))
+            if (_anyOf(const ['sale_history', 'purchase_history', 'monthly']))
               _section(p, Loc.t('Sale & purchase reports', 'سیل اور خریداری رپورٹس')),
             if (_can('sale_history'))
               _row(p, Loc.t('Sale History', 'سیل کی تاریخ'), Loc.t('View all sale transactions', 'تمام سیل لین دین دیکھیں'),
@@ -143,18 +139,11 @@ class _ReportsBodyState extends State<_ReportsBody> {
               _row(p, Loc.t('Returns Report', 'واپسی رپورٹ'),
                   Loc.t('Sale & purchase returns, item by item', 'سیل اور خریداری کی واپسیاں، آئٹم وار'), p.flatPinkFg,
                   () => _open(const ReturnsReportScreen())),
-            if (_can('daily_bills'))
-              _row(p, Loc.t('Daily Bills', 'روزانہ بلز'),
-                  Loc.t('Har customer ka din ka ek bill + balance', 'ہر کسٹمر کا دن کا ایک بل اور بیلنس'), p.flatTealFg,
-                  () => _open(const DailyBillsScreen())),
             if (_can('monthly'))
               _row(p, Loc.t('Sale vs Purchase — Month/Year', 'سیل بمقابلہ خریداری — مہینہ/سال'),
                   Loc.t('Total sale & purchase, broken down by month or year', 'کل سیل اور خریداری، مہینہ یا سال کے مطابق'),
                   p.flatBlueFg, () => _open(const MonthlyScreen())),
-            if (_can('rate_comparison'))
-              _row(p, Loc.t('Rate Comparison', 'ریٹ کا موازنہ'),
-                  Loc.t('Compare supplier rates per item', 'فی آئٹم سپلائرز کے ریٹ کا موازنہ'), p.flatTealFg,
-                  () => _openG('rate_comparison', const RateComparisonScreen())),
+            // Hanna Footwear: Daily Bills, Rate Comparison, Cost History, Stock Audit, Expiry hataye (saada).
             _section(p, Loc.t('Shoe reports', 'جوتوں کی رپورٹس')),
             _row(p, Loc.t('Size Stock Report', 'سائز سٹاک رپورٹ'),
                 Loc.t('Finished / low sizes to order, pairs per size', 'ختم / کم سائز جو منگوانے ہیں، سائز وار جوڑے'),
@@ -169,7 +158,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
               _row(p, Loc.t('Payments Report', 'ادائیگیوں کی رپورٹ'),
                   Loc.t('Payments received vs made, by period', 'ادائیگیاں وصول اور ادا، مدت کے مطابق'), p.flatTealFg,
                   () => _openG('payments_report', const PaymentsScreen())),
-            if (_anyOf(const ['stock_report', 'stock_history', 'cost_history', 'stock_audit', 'inventory_insights']))
+            if (_anyOf(const ['stock_report', 'stock_history', 'inventory_insights']))
               _section(p, Loc.t('Stock reports', 'اسٹاک رپورٹس')),
             if (_can('stock_report'))
               _row(p, Loc.t('Stock Report', 'اسٹاک رپورٹ'), Loc.t('Current inventory levels', 'موجودہ انوینٹری کی سطح'),
@@ -178,18 +167,6 @@ class _ReportsBodyState extends State<_ReportsBody> {
               _row(p, Loc.t('Stock History', 'اسٹاک کی تاریخ'),
                   Loc.t('Every purchase, sale & adjustment per item', 'ہر آئٹم کی خریداری، سیل اور ایڈجسٹمنٹ'),
                   p.flatBlueFg, () => _open(const StockMovementScreen(mode: StockMovementMode.stock))),
-            if (_can('cost_history'))
-              _row(p, Loc.t('Cost History', 'لاگت کی تاریخ'),
-                  Loc.t("How a product's cost changed over time", 'پروڈکٹ کی لاگت وقت کے ساتھ کیسے بدلی'),
-                  p.flatTealFg, () => _open(const StockMovementScreen(mode: StockMovementMode.cost))),
-            if (_can('stock_audit'))
-              _row(p, Loc.t('Stock Audit', 'اسٹاک آڈٹ'),
-                  Loc.t("Find products where stock doesn't match its own history", 'وہ پروڈکٹس جن کا اسٹاک اپنی تاریخ سے میچ نہیں کرتا'),
-                  p.red, () => _open(const StockAuditScreen())),
-            if (_can('stock_report'))
-              _row(p, Loc.t('Expiry Report', 'ایکسپائری رپورٹ'),
-                  Loc.t('Stock that has expired or expires in 30 days', 'جو مال ایکسپائر ہو چکا یا 30 دن میں ہوگا'),
-                  p.red, () => _openG('stock_report', const ExpiryReportScreen())),
             // Reorder / Damage / Margin / Movers ek hi screen ke 4 tab hain — pehle 4 alag rows thin (duplicate).
             if (_can('inventory_insights'))
               _row(p, Loc.t('Inventory Insights', 'انوینٹری تجزیہ'),

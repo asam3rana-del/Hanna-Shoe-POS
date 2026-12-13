@@ -739,8 +739,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         _toast('Stock kam hai — "${product.name}" mein sirf $left ${product.smallestUnitName()} bacha hai');
         return;
       }
-      // Setting ON: item add ho jata hai, sirf warning.
-      _toast('Stock kam hai — "${product.name}" mein sirf $left ${product.smallestUnitName()} bacha hai (sale phir bhi hogi, stock minus mein jayega)');
+      // Hanna Footwear: bina stock bhi sale — koi rukawat / warning nahi (stock minus mein jata hai).
     }
 
     final factor = product.smallestUnitFactor();
@@ -986,9 +985,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       );
       if (!mounted) return;
       // Kotlin SaleSaveSuccess: har stock warning alag toast (save phir bhi ho chuka hai).
-      for (final w in stockWarnings) {
-        _toast(w);
-      }
+      // Stock warnings nahi dikhate: bina stock sale aam baat hai (stock minus, Purchase se theek).
       if (_isEdit) {
         _toast(Loc.t('Sale updated: $invoice', 'سیل اپ ڈیٹ ہو گئی: $invoice'));
         Navigator.of(context).pop(true);
@@ -1331,10 +1328,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       _toast(result.isCredit
           ? 'Quick Sale (credit) saved: ${result.invoice}'
           : 'Quick Sale saved: ${result.invoice}');
-      final shortNeeded = r.product.toSmallestUnits(r.qty, r.unit);
-      if (shortNeeded > r.product.stock) {
-        _toast(StockPolicy.shortWarning(r.product.name, r.product.stock, shortNeeded, r.product.smallestUnitName()));
-      }
+      // Bina stock sale: warning nahi (stock minus mein).
       // Credit quick sale: normal sale ki tarah poori slip (Prev / Net Balance + shukriya) kholo.
       if (result.isCredit && mounted) {
         final amount = (r.qty * r.price).roundToDouble();
@@ -2175,7 +2169,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
               items: [
                 DropdownMenuItem(value: 0, child: Text(Loc.t('Retail', 'ریٹیل'))),
                 DropdownMenuItem(value: 1, child: Text(Loc.t('Wholesale', 'ہول سیل'))),
-                DropdownMenuItem(value: 2, child: Text(Loc.t('Shopkeeper', 'دکاندار'))),
+                if (_isShopkeeper) DropdownMenuItem(value: 2, child: Text(Loc.t('Shopkeeper', 'دکاندار'))),
               ],
               onChanged: (v) {
                 if (v == null) return;

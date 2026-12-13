@@ -289,7 +289,8 @@ class _ShoeExchangeScreenState extends State<ShoeExchangeScreen> {
     ].join(' ');
     return ChoiceChip(
       selected: sel,
-      onSelected: out ? null : (_) => setState(() => _new = v),
+      // Bina stock bhi exchange ho sakta hai (stock minus mein jayega).
+      onSelected: (_) => setState(() => _new = v),
       label: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
         Text(out ? Loc.t('finished', 'ختم') : '${_q(v.stock)} ${Loc.t('in stock', 'موجود')} • Rs ${v.product.salePrice.round()}',

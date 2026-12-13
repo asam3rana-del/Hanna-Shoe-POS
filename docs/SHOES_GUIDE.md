@@ -16,6 +16,7 @@ Article kholein: har rang (line) aur size (column) ke pairs. **Laal** = khatam, 
 
 ## 3. Bechna, maal mangwana, wapsi
 - **Sale:** sticker scan karein ya search `821 black 8`. Bill par naam `821 Black #8`.
+  Stock na bhi ho to sale ho jati hai (koi rukawat ya warning nahi) — stock minus mein jata hai, Purchase se theek ho jata hai.
 - **Purchase:** naya maal isi tarah (scan / search) — supplier ka khata bhi.
 - **Size Exchange** (Admin): Dashboard › Size Exchange › bill chunein › wapas aane wala joota › naya size / rang.
   Purana joota stock mein, naya nayi bill par. Screen batati hai customer se **lena** hai ya **dena** hai.
@@ -33,3 +34,8 @@ Article kholein: har rang (line) aur size (column) ke pairs. **Laal** = khatam, 
   article screen ka menu istemal karein.
 - Har phone apne barcode banata hai (phone ka tag shamil), is liye do phone par ek saath article banayein to bhi takrao nahi.
 - Cloud sync / backup mein sab kuch (articles, sizes, stock) pehle se jata hai.
+
+## 6. Saada app (kya hataya)
+Kiryana / bakery ke faltu hisse hataye gaye: Quick Sale, Daily Bills, Low Stock (ab Size Stock), Rate List, Shop Rate,
+Bulk Rates, Translate, Units, Cost Check / Fix Bill Cost / Pending Cost, Rate Comparison, Cost History, Stock Audit,
+Expiry Report; item form se Shopkeeper rate, Bulk rates aur Expiry. Purana data mehfooz hai.

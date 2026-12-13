@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../db/category_unit_repository.dart';
 import '../db/product_repository.dart';
@@ -208,53 +207,7 @@ class _ProductScreenState extends State<ProductScreen> {
     });
   }
 
-  /// Expiry date: tap = calendar, ✕ = hatao. Report: Reports → Expiry Report.
-  Widget _expiryField() {
-    final p = ThemeManager.palette;
-    final d = parseExpiry(_expiry);
-    final label = d == null
-        ? (_expiry.trim().isEmpty ? Loc.t('Not set (optional)', 'نہیں لگی (اختیاری)') : _expiry.trim())
-        : DateFormat('dd MMM yyyy').format(d);
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () async {
-        final now = DateTime.now();
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: d ?? DateTime(now.year, now.month + 3, now.day),
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
-          helpText: Loc.t('Expiry date', 'ایکسپائری تاریخ'),
-        );
-        if (picked != null && mounted) setState(() => _expiry = formatExpiryForStorage(picked));
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: p.fieldFill,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: p.border),
-        ),
-        child: Row(children: [
-          const Text('📅', style: TextStyle(fontSize: 16)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(Loc.t('Expiry date', 'ایکسپائری تاریخ'), style: TextStyle(fontSize: 11, color: p.textMuted)),
-              Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.textDark)),
-            ]),
-          ),
-          if (_expiry.trim().isNotEmpty)
-            IconButton(
-              tooltip: Loc.t('Remove', 'ہٹائیں'),
-              icon: Icon(Icons.close, color: p.textMuted),
-              onPressed: () => setState(() => _expiry = ''),
-            ),
-        ]),
-      ),
-    );
-  }
-
+  // (Expiry field Hanna Footwear mein nahi — jooton ki expiry nahi hoti.)
   void _clearForm() {
     setState(() {
       _nameCtrl.clear();
@@ -845,18 +798,9 @@ class _ProductScreenState extends State<ProductScreen> {
               const SizedBox(height: 12),
               PremiumLabeledField(emoji: '📦', label: Loc.t('Wholesale Sale Rate', 'تھوک فروخت کی قیمت'), accent: ThemeManager.palette.blue, controller: _wholesaleCtrl),
               const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '🤝', label: Loc.t('Shopkeeper Rate (lowest margin, optional)', 'دکاندار قیمت (کم ترین مارجن، اختیاری)'), accent: ThemeManager.palette.blue, controller: _shopkeeperCtrl),
-              const SizedBox(height: 12),
               PremiumLabeledField(emoji: '🏪', label: Loc.t('Retail Sale Rate', 'پرچون فروخت کی قیمت'), accent: ThemeManager.palette.teal, controller: _saleCtrl),
               const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '🧺', label: Loc.t('Bulk Rate (retail, optional)', 'بلک قیمت (پرچون، اختیاری)'), accent: ThemeManager.palette.blue, controller: _bulkPriceCtrl),
-              const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '📏', label: Loc.t('Bulk Min Qty (main unit)', 'بلک کم از کم مقدار (مین یونٹ)'), accent: ThemeManager.palette.blue, controller: _bulkQtyCtrl),
-              const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '📦', label: Loc.t('Wholesale Bulk Rate (optional)', 'تھوک بلک قیمت (اختیاری)'), accent: ThemeManager.palette.blue, controller: _wBulkPriceCtrl),
-              const SizedBox(height: 12),
-              PremiumLabeledField(emoji: '📏', label: Loc.t('Wholesale Bulk Min Qty (main unit)', 'تھوک بلک کم از کم مقدار (مین یونٹ)'), accent: ThemeManager.palette.blue, controller: _wBulkQtyCtrl),
-              const SizedBox(height: 12),
+              // Hanna Footwear: Shopkeeper rate, Bulk rates aur Expiry form se hataye (saada); purani values mehfooz rehti hain.
               _buildOpeningStockRow(),
               if (_stockPreview.isNotEmpty)
                 Padding(
@@ -874,7 +818,7 @@ class _ProductScreenState extends State<ProductScreen> {
               const SizedBox(height: 12),
               PremiumLabeledField(
                 emoji: '⚠️',
-                label: Loc.t('Reorder Level (smallest unit)', 'ری آرڈر لیول (سب سے چھوٹی یونٹ)'),
+                label: Loc.t('Low stock alert at (pairs / pcs)', 'کم سٹاک الرٹ (جوڑے / عدد)'),
                 accent: ThemeManager.palette.red,
                 controller: _reorderCtrl,
               ),
@@ -885,8 +829,6 @@ class _ProductScreenState extends State<ProductScreen> {
                   style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 11),
                 ),
               ),
-              const SizedBox(height: 12),
-              _expiryField(),
             ],
           );
         },

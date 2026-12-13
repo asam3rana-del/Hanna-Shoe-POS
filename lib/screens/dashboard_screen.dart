@@ -32,7 +32,6 @@ import '../db/shoe_repository.dart';
 import '../models/shoe.dart';
 import '../widgets/hanna_shoe_logo.dart';
 import '../widgets/shoe_premium.dart';
-import 'daily_bills_screen.dart';
 import 'day_book_screen.dart';
 import 'item_search_screen.dart';
 import 'items_screen.dart';
@@ -42,7 +41,6 @@ import 'party_transaction_screen.dart';
 import 'purchase_screen.dart';
 import 'sale_screen.dart';
 import 'settings_screen.dart';
-import 'stock_report_screen.dart';
 
 /// Ek dashboard card. [open] aur [onTap] dono null => abhi port nahi hua ("Coming soon").
 class _Action {
@@ -494,18 +492,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return [
       _Action('Sale', 'سیل', 'Start a new sale', 'نئی سیل شروع کریں', Icons.shopping_cart_outlined, p.flatPurpleBg, p.flatPurpleFg,
           open: () => const SaleScreen()),
-      _Action('Quick Sale', 'کوئیک سیل', 'Fast single-item sale', 'ایک آئٹم کی تیز سیل', Icons.timer_outlined, p.flatPurpleBg,
-          p.flatPurpleFg,
-          open: () => const SaleScreen(openQuickSale: true)),
       if (role == 'admin')
         _Action('Purchase', 'خریداری', 'Record a purchase', 'خریداری درج کریں', Icons.inventory_2_outlined, p.flatCoralBg, p.flatCoralFg,
             open: () => const RoleGuard(allowed: _admin, child: PurchaseScreen())),
-      // Daily Bills (admin/manager) ab seedha dashboard par; Cash in/out dashboard se hata diya
-      // (Settings -> Cash & Bank aur Customers & Suppliers se ab bhi khulta hai).
-      if (_am.contains(role))
-        _Action('Daily Bills', 'روزانہ بلز', 'One bill per customer per day', 'ہر کسٹمر کا دن کا ایک بل', Icons.receipt_long_outlined,
-            p.flatAmberBg, p.flatAmberFg,
-            open: () => const DailyBillsScreen()),
+      // Hanna Footwear: saada dashboard — Quick Sale, Daily Bills, Low Stock hataye (Size Stock unki jagah).
       // Payments ke do alag tiles: ek tap => seedha party picker (beech ki Customers screen / chooser khatam).
       _Action('Payment\nReceived', 'ادائیگی\nوصول', 'Money received from a customer', 'کسٹمر سے رقم وصول', Icons.south_west, p.flatTealBg,
           p.flatTealFg,
@@ -532,9 +522,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _Action('Customers &\nSuppliers', 'گاہک اور\nسپلائر', 'Manage ledgers & dues', 'کھاتے اور بقایا', Icons.people_outline, p.flatPinkBg,
           p.flatPinkFg,
           open: () => const PartyDashboardScreen()),
-      _Action('Low Stock', 'کم اسٹاک', 'Items needing restock', 'دوبارہ منگوانے والی اشیاء', Icons.warning_amber_rounded, _partyRedBg,
-          _partyRed,
-          open: () => const StockReportScreen(lowStockOnly: true)),
       // Kotlin jaisa: Items tile sab roles ko (koi gate nahi). ItemsScreen ke andar cashier ko cost nahi
       // dikhta aur add/edit/delete sirf admin (lib/screens/items_screen.dart, items_repository.dart).
       _Action('Items', 'آئٹمز', 'Products, categories & units', 'پروڈکٹس، کیٹیگریز اور یونٹس', Icons.list_alt, p.flatBlueBg, p.flatBlueFg,

@@ -15,8 +15,8 @@ class StockPolicy {
   static bool allowShortStock = true;
 
   static Future<bool> load() async {
-    final v = await UserRepository.instance.getSetting(settingKey);
-    allowShortStock = v == null || v.trim() != '0';
+    // Hanna Footwear: sale hamesha hoti hai, stock na ho to minus mein (setting ka asar nahi).
+    allowShortStock = true;
     return allowShortStock;
   }
 
@@ -27,9 +27,8 @@ class StockPolicy {
 
   /// Reads the live value inside an open transaction.
   static Future<bool> readFrom(DatabaseExecutor ex) async {
-    final rows = await ex.query('app_settings', where: 'key = ?', whereArgs: [settingKey], limit: 1);
-    if (rows.isEmpty) return true;
-    return (rows.first['value'] as String?)?.trim() != '0';
+    // Hanna Footwear: hamesha allow — bina stock sale (stock minus mein).
+    return true;
   }
 
   static String shortWarning(String name, double availableBefore, double needed, String smallestUnit) {
