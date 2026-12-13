@@ -153,13 +153,13 @@ void main() {
       expect(await queued('category'), greaterThanOrEqualTo(2));
     });
 
-    test('unit: duplicate ignore, sorted (seed "pcs" maujood)', () async {
+    test('unit: duplicate ignore, sorted (seed "pcs" + "pair" maujood)', () async {
       final repo = UnitRepository.instance;
       await repo.insert(const models.UnitType('Kg'));
       await repo.insert(const models.UnitType('carton'));
       await repo.insert(const models.UnitType('Kg'));
       final names = (await repo.listAll()).map((u) => u.name).toList();
-      expect(names, ['carton', 'Kg', 'pcs']);
+      expect(names, ['carton', 'Kg', 'pair', 'pcs']);
     });
   });
 }
