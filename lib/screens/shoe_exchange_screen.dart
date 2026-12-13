@@ -307,7 +307,7 @@ class _ShoeExchangeScreenState extends State<ShoeExchangeScreen> {
     final ready = o != null && n != null && !_busy;
     return SafeArea(
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + MediaQuery.viewInsetsOf(context).bottom),
         decoration: BoxDecoration(color: p.cardWhite, border: Border(top: BorderSide(color: p.border))),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (o != null && n != null)
@@ -326,7 +326,7 @@ class _ShoeExchangeScreenState extends State<ShoeExchangeScreen> {
               ]),
             ),
           FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: p.navy),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), // rang theme se (dark mode mein bhi parhne layak)
             onPressed: ready ? _confirm : null,
             icon: _busy
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
