@@ -135,7 +135,16 @@ class AboutScreen extends StatelessWidget {
                 border: Border.all(color: p.border),
               ),
               child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final n in const ['Hanna POS', 'Hanna Pharmacy', 'Hanna Installment', 'Hanna Fitness', 'Hanna Bakery', 'Hanna Footwear'])
+                for (final n in const [
+                  'Hanna POS',
+                  'Hanna Pharmacy',
+                  'Hanna Installment',
+                  'Hanna Fitness',
+                  'Hanna Bakery',
+                  'Hanna Footwear',
+                  'Hanna Cloth',
+                  'Hanna Pizza',
+                ])
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
