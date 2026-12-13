@@ -74,6 +74,27 @@ const shoeSizePresets = <String, String>{
   'Kids 26–35': '26,27,28,29,30,31,32,33,34,35',
 };
 
+/// Aam rang (ek tap mein jodein / hatayein) — naam angrezi (tag aur bill par), screen par Urdu bhi.
+const shoeColorPresets = <String, String>{
+  'Black': 'کالا',
+  'Brown': 'براؤن',
+  'Tan': 'ٹین',
+  'Maroon': 'میرون',
+  'White': 'سفید',
+  'Blue': 'نیلا',
+  'Navy': 'نیوی',
+  'Grey': 'گرے',
+  'Beige': 'بیج',
+  'Camel': 'کیمل',
+  'Mustard': 'سرسوں',
+  'Red': 'لال',
+  'Pink': 'گلابی',
+  'Green': 'ہرا',
+  'Golden': 'سنہرا',
+  'Silver': 'چاندی',
+  'Multi': 'ملا جلا',
+};
+
 /// "6-11", "39 - 44", "6,7,8", "6.5, 7" sab samajhta hai. Tarteeb: chhota pehle, dohra nahi.
 List<String> parseSizes(String input) {
   final out = <String>[];

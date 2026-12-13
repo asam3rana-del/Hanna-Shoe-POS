@@ -73,6 +73,19 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
 
   List<String> get _sizeList => parseSizes(_sizes.text);
 
+  bool _hasColor(String c) => parseColors(_colors.text).any((x) => x.toLowerCase() == c.toLowerCase());
+
+  void _toggleColor(String c) {
+    final list = parseColors(_colors.text);
+    final i = list.indexWhere((x) => x.toLowerCase() == c.toLowerCase());
+    if (i >= 0) {
+      list.removeAt(i);
+    } else {
+      list.add(c);
+    }
+    setState(() => _colors.text = list.join(', '));
+  }
+
   TextEditingController _cell(String color, String size) => _cells.putIfAbsent('$color|$size', TextEditingController.new);
 
   bool _exists(String color, String size) => _ex?.cell(color, size) != null;
@@ -251,6 +264,18 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
               decoration: _dec(p, Loc.t('Colors (comma separated)', 'رنگ (کاما سے الگ)'), hint: 'Black, Brown, Tan'),
               onChanged: (_) => setState(() {}),
             ),
+            const SizedBox(height: 6),
+            // Rang ek tap mein: dabane se judta, dobara dabane se hat-ta (khud likhna bhi chalta hai).
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final e in shoeColorPresets.entries)
+                FilterChip(
+                  label: Text(Loc.t(e.key, e.value), style: const TextStyle(fontSize: 12)),
+                  visualDensity: VisualDensity.compact,
+                  selected: _hasColor(e.key),
+                  // Purane article ke maujood rang hataye nahi ja sakte (un ka stock hai).
+                  onSelected: (editing && _ex!.colors.contains(e.key)) ? null : (_) => _toggleColor(e.key),
+                ),
+            ]),
             const SizedBox(height: 10),
             TextField(
               controller: _sizes,
