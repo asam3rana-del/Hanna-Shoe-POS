@@ -46,7 +46,8 @@ class SlipBlock {
 const String slipThanks = 'خریداری کا شکریہ';
 
 /// PDF ke neeche payment ki maloomat (Urdu + number).
-const String slipPayInfo = 'جاز کیش / راست: 03006296815';
+/// (Purana: Hanna Solutions ka number har bill par chhapta tha.) Ab dukaan ki apni Raast / JazzCash —
+/// Settings › Shop Information (PaymentInfo); khali ho to bill par kuch nahi chhapta.
 
 class SlipPdfData {
   final String shopName;

@@ -8,6 +8,7 @@ import '../db/due_reminders_repository.dart' show whatsAppDigits;
 import '../db/party_repository.dart';
 import '../db/supplier_repository.dart';
 import '../db/user_repository.dart';
+import '../services/payment_info.dart';
 import '../services/printer_service.dart';
 import '../services/session.dart';
 import '../widgets/slip_share.dart';
@@ -166,7 +167,8 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
     if (digits.isEmpty) return _toast(Loc.t('Invalid number', 'نمبر درست نہیں'));
     // Header (shop naam + phone) WhatsApp mein center dikhane ke liye monospace block mein.
     final waText = wrapBillHeaderForWhatsApp(_doc.toText(netBalance: _partyId == null ? null : _net));
-    final uri = Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(waText)}');
+    // Neeche dukaan ki apni Raast / JazzCash (Settings › Shop Information), ho to.
+    final uri = await PaymentInfo.withSaved(Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(waText)}'));
     try {
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         await Clipboard.setData(ClipboardData(text: waText));

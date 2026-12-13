@@ -490,6 +490,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _tf(_shopName, Loc.t('Shop Name', 'دکان کا نام')),
             _tf(_shopOwner, Loc.t('Owner Name', 'مالک کا نام')),
             _tf(_shopPhone, Loc.t('Phone', 'فون')),
+            // Dukaan ka apna Raast ID / JazzCash / Easypaisa / bank — bill aur receipt par yahi chhapta hai.
+            _tf(_paymentInfo, Loc.t('Raast ID / JazzCash / Bank (on bills)', 'راست آئی ڈی / جاز کیش / بینک (بل پر)')),
             FilledButton(onPressed: _saveShop, child: Text(Loc.t('SAVE SETTINGS', 'محفوظ کریں'))),
             const SizedBox(height: 8),
             OutlinedButton.icon(

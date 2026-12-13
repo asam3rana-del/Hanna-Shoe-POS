@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../db/user_repository.dart';
+import 'payment_info.dart';
 import '../utils/pdf_urdu.dart';
 import '../utils/slip_pdf_data.dart';
 
@@ -25,6 +26,7 @@ class SlipPdfService {
 
   static pw.Font? _urduFont;
   static String _owner = '';
+  static String _payInfo = '';
 
   static Future<pw.Font?> _loadUrduFont() async {
     if (_urduFont != null) return _urduFont;
@@ -141,12 +143,12 @@ class SlipPdfService {
         if (d.meta.isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 8), child: pw.Column(children: [for (final k in d.meta) _kv(k)])),
         for (final b in d.blocks) ..._block(b),
         pw.SizedBox(height: 14),
-        if (!_noPayInfo.contains(d.title))
+        if (!_noPayInfo.contains(d.title) && _payInfo.isNotEmpty)
           pw.Container(
           margin: const pw.EdgeInsets.only(bottom: 8),
           padding: const pw.EdgeInsets.symmetric(vertical: 5),
           decoration: const pw.BoxDecoration(border: pw.Border.symmetric(horizontal: pw.BorderSide(color: _teal, width: 0.8))),
-          child: pw.Center(child: _text(slipPayInfo, size: 12, bold: true, argb: 0xFF1E4FA3)),
+          child: pw.Center(child: _text(_payInfo, size: 12, bold: true, argb: 0xFF1E4FA3)),
         ),
         if (d.footer.isNotEmpty) pw.Center(child: _text(d.footer, size: 11, bold: true, argb: 0xFF8C7A70)),
       ];
@@ -176,6 +178,8 @@ class SlipPdfService {
     } catch (_) {
       _owner = '';
     }
+    // Dukaan ki apni Raast / JazzCash (Settings › Shop Information) — kisi aur ka number nahi.
+    _payInfo = (await PaymentInfo.load()).replaceAll('\n', '  •  ');
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(
         base: pw.Font.helvetica(),
