@@ -12,6 +12,13 @@ app khol kar bhi naya license nahi bana sakta.
 5. Settings → License mein status, expiry aur Device ID hamesha nazar aata hai. 7 din reh jayen to dashboard
    par roz ek yaad dihani.
 
+## Key banana — phone se (GitHub Actions, Hanna POS jaisa)
+Ek dafa: repo › Settings › Secrets and variables › Actions › **New repository secret**: naam `HANNA_LICENSE_PRIVATE_KEY`,
+value = `hanna_shoe_license_private.key` file ki poori ek line (Hanna POS wali key se alag hai).
+
+Har dafa: GitHub › **Actions** › **License key** › **Run workflow**: Device ID, Plan (`yearly` / `monthly` / `lifetime` /
+`days`), Amount (kitne saal / mahine / din), Gahak ka naam › Run. Run khol kar **Summary** mein key — copy kar ke WhatsApp.
+
 ## Key banana (aap ke computer par)
 Private key file: `hanna_shoe_license_private.key` (alag se di gayi hai — repo mein NAHI).
 Isay `tools/license/` ke saath ek hi folder mein rakhein, ya `--key <path>` dein.
