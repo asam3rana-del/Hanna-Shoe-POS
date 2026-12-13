@@ -2371,7 +2371,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
 
   Widget _buildItemEntryCardBody() {
     final picked = _pickedProduct;
-    final unitOptions = picked != null ? saleUnitChoices(picked) : <String>['pcs'];
+    final unitOptions = picked != null ? saleUnitChoices(picked) : <String>['pair'];
     final unitValue = unitOptions.contains(_selectedUnit) ? _selectedUnit : unitOptions.first;
     final qty = double.tryParse(_qtyCtrl.text.trim()) ?? 0.0;
     final price = double.tryParse(_priceCtrl.text.trim()) ?? 0.0;

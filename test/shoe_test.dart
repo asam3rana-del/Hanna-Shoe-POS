@@ -27,6 +27,13 @@ void main() {
       expect(r.brand, 'Bata');
     });
 
+    test('Sale (purana stock) ka asal rate tag mein, purane tag par 0', () {
+      final t = ShoeTag.build(article: '821', color: 'Black', size: '8', gender: 'Gents', brand: 'Bata', regularPrice: 2500);
+      expect(t, 'shoe|821|Black|8|Gents|Bata|clr=2500');
+      expect(ShoeTag.parse(t)!.regularPrice, 2500);
+      expect(ShoeTag.parse('shoe|821|Black|8|Gents|Bata')!.regularPrice, 0);
+    });
+
     test('pipe in a field cannot break the tag', () {
       final t = ShoeTag.build(article: 'A|B', color: 'Red', size: '7');
       expect(ShoeTag.parse(t)!.article, 'A/B');

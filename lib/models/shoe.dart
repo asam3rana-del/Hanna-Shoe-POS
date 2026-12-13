@@ -1,7 +1,8 @@
 import 'product.dart';
 
 /// Shoe article ki maloomat product ke `searchTag` mein:
-/// `shoe|<article>|<color>|<size>|<gender>|<brand>`
+/// `shoe|<article>|<color>|<size>|<gender>|<brand>` — aur purane stock par Sale lagi ho to aakhir mein
+/// `|clr=<asal rate>` (Sale khatam karne par wahi rate wapas).
 /// (search mein article / color / brand likhne se bhi item mil jata hai). `|` naam mein nahi aa sakta.
 class ShoeTag {
   ShoeTag._();
@@ -15,17 +16,30 @@ class ShoeTag {
     required String size,
     String gender = '',
     String brand = '',
+    double regularPrice = 0,
   }) =>
-      [prefix.substring(0, 4), _clean(article), _clean(color), _clean(size), _clean(gender), _clean(brand)].join('|');
+      [
+        prefix.substring(0, 4),
+        _clean(article),
+        _clean(color),
+        _clean(size),
+        _clean(gender),
+        _clean(brand),
+        if (regularPrice > 0) 'clr=${_num(regularPrice)}',
+      ].join('|');
+
+  static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   /// null = shoe tag nahi.
-  static ({String article, String color, String size, String gender, String brand})? parse(String tag) {
+  static ({String article, String color, String size, String gender, String brand, double regularPrice})? parse(String tag) {
     if (!tag.startsWith(prefix)) return null;
     final f = tag.split('|');
     if (f.length < 4) return null;
     String at(int i) => i < f.length ? f[i].trim() : '';
     if (at(1).isEmpty || at(3).isEmpty) return null;
-    return (article: at(1), color: at(2), size: at(3), gender: at(4), brand: at(5));
+    final clr = at(6);
+    final regular = clr.startsWith('clr=') ? (double.tryParse(clr.substring(4)) ?? 0.0) : 0.0;
+    return (article: at(1), color: at(2), size: at(3), gender: at(4), brand: at(5), regularPrice: regular);
   }
 }
 
@@ -117,6 +131,7 @@ class ShoeVariant {
     required this.size,
     this.gender = '',
     this.brand = '',
+    this.regularPrice = 0,
   });
 
   final Product product;
@@ -126,6 +141,23 @@ class ShoeVariant {
   final String gender;
   final String brand;
 
+  /// Sale (purana stock) lagi ho to asal rate; 0 = Sale nahi.
+  final double regularPrice;
+
+  bool get onSale => regularPrice > 0;
+
+  /// Asal (bina Sale) rate.
+  double get normalPrice => onSale ? regularPrice : product.salePrice;
+
+  /// Tag dobara banana (naam / brand badalne par) — Sale ka asal rate saath rahe.
+  String retag({String? article, String? gender, String? brand}) => ShoeTag.build(
+      article: article ?? this.article,
+      color: color,
+      size: size,
+      gender: gender ?? this.gender,
+      brand: brand ?? this.brand,
+      regularPrice: regularPrice);
+
   /// Article ki pehchan (brand + article, chhote harf).
   String get articleKey => shoeArticleKey(article, brand);
 
@@ -134,7 +166,14 @@ class ShoeVariant {
   static ShoeVariant? fromProduct(Product p) {
     final t = ShoeTag.parse(p.searchTag);
     if (t == null) return null;
-    return ShoeVariant(product: p, article: t.article, color: t.color, size: t.size, gender: t.gender, brand: t.brand);
+    return ShoeVariant(
+        product: p,
+        article: t.article,
+        color: t.color,
+        size: t.size,
+        gender: t.gender,
+        brand: t.brand,
+        regularPrice: t.regularPrice);
   }
 }
 
@@ -194,6 +233,19 @@ class ShoeArticle {
 
   bool get priceVaries => {for (final v in variants) v.product.salePrice}.length > 1;
 
+  /// Purane stock par Sale lagi hai (kisi bhi size par).
+  bool get onSale => variants.any((v) => v.onSale);
+
+  /// Asal rate (Sale se pehle).
+  double get normalPrice => _mode([for (final v in variants) v.normalPrice]);
+
+  /// Sale ka discount % (asal rate ke muqable), 0 = Sale nahi.
+  int get salePercent {
+    if (!onSale) return 0;
+    final n = normalPrice;
+    return n <= 0 ? 0 : (((n - salePrice) / n) * 100).round();
+  }
+
   static double _mode(List<double> xs) {
     if (xs.isEmpty) return 0;
     final count = <double, int>{};
@@ -207,7 +259,7 @@ class ShoeArticle {
   bool matches(String q) {
     final t = q.trim().toLowerCase();
     if (t.isEmpty) return true;
-    final hay = [title, category, gender, ...colors, ...sizes].join(' ').toLowerCase();
+    final hay = [title, category, gender, if (onSale) 'sale', ...colors, ...sizes].join(' ').toLowerCase();
     return t.split(RegExp(r'\s+')).every(hay.contains);
   }
 }

@@ -24,6 +24,16 @@ Article kholein: har rang (line) aur size (column) ke pairs. **Laal** = khatam, 
   Asal bill udhaar thi to nayi bill bhi usi customer ke khate mein.
 - Poori wapsi: pehle jaisa Sale History › Return.
 
+## 3b. Purana stock par Sale aur munafa
+- **Reports › Old Stock & Profit** (ya Shoe Articles ke upar ⏱ button) › *Old stock*: jo sizes 60 / 90 / 180 din se nahi
+  bike (kabhi nahi bike wale bhi), article war — kitne jore aur kitni raqam (laagat) phansi hai.
+- Article kholein › menu ⋮ › **Put on Sale (old stock)**: discount % (jaise 20) ya seedha Sale rate. Saare sizes ka rate kam
+  ho jata hai, asal rate yaad rehta hai; card par laal **SALE −20%**. Articles list mein **On Sale** filter.
+- Maal nikal jaye: menu › **End Sale** — asal rate wapas.
+- *Profit* tab (Admin / Manager): Aaj / 7 din / 30 din / is mahine — bikri, laagat, munafa. **Asal rate** wali bikri aur
+  **Sale / discount** (asal rate se kam par biki) wali bikri ka munafa alag. Munafa = asal bikri (bill ka discount bhi
+  ghata kar) − joote ki laagat (purchase rate).
+
 ## 4. Reports
 - **Size Stock Report:** (1) *To order* — kaunse article ke kaunse size khatam / kam; (2) *Pairs by size* — har size ke
   kul pairs; (3) *Best sellers* — pichhle 30 din mein sab se zyada bikne wale articles aur sizes.

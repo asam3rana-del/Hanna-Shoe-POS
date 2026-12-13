@@ -364,6 +364,7 @@ class AppDatabase {
 
     batch.insert('categories', {'name': 'General'});
     batch.insert('units', {'name': 'pcs'});
+    batch.insert('units', {'name': 'pair'}); // Hanna Footwear: jooton ki unit
 
     await batch.commit(noResult: true);
   }

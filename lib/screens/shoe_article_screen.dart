@@ -95,6 +95,66 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
     _load();
   }
 
+  /// Purane stock par Sale: discount % (ya seedha rate). Asal rate yaad rehta hai — "End Sale" par wapas.
+  Future<void> _startSale(ShoeArticle a) async {
+    final pct = TextEditingController(text: '20');
+    final price = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Loc.t('Sale on ${a.title}', '${a.title} پر سیل')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${Loc.t('Normal rate', 'اصل ریٹ')}: Rs ${_fmt0(a.normalPrice)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: pct,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: Loc.t('Discount %', 'ڈسکاؤنٹ %'), isDense: true, border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 10),
+          Text(Loc.t('— or —', '— یا —'), style: const TextStyle(fontSize: 12)),
+          const SizedBox(height: 10),
+          TextField(
+            controller: price,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+            decoration: InputDecoration(
+                labelText: Loc.t('Sale rate per pair (Rs)', 'سیل ریٹ فی جوڑا (روپے)'), isDense: true, border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 10),
+          Text(
+              Loc.t('All sizes get the sale rate. Profit report shows these sales separately.',
+                  'سب سائز پر سیل ریٹ لگے گا۔ منافع رپورٹ میں یہ بکری الگ نظر آئے گی۔'),
+              style: const TextStyle(fontSize: 12)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Put on Sale', 'سیل لگائیں'))),
+        ],
+      ),
+    );
+    final pv = double.tryParse(price.text.trim()) ?? 0;
+    final pc = double.tryParse(pct.text.trim()) ?? 0;
+    if (ok != true || !mounted) return;
+    try {
+      final n = await ShoeRepository.instance.startSale(a, percent: pv > 0 ? 0 : pc, price: pv);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Loc.t('Sale on $n sizes', '$n سائز پر سیل'))));
+      _load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
+  Future<void> _endSale(ShoeArticle a) async {
+    final n = await ShoeRepository.instance.endSale(a);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(Loc.t('Sale ended — normal rate back on $n sizes', 'سیل ختم — $n سائز پر اصل ریٹ واپس'))));
+    _load();
+  }
+
   Future<void> _editInfo(ShoeArticle a) async {
     final art = TextEditingController(text: a.article);
     final brand = TextEditingController(text: a.brand);
@@ -177,11 +237,17 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
                 onSelected: (v) {
                   if (v == 'rate') _editPrices(a);
                   if (v == 'info') _editInfo(a);
+                  if (v == 'sale') _startSale(a);
+                  if (v == 'endsale') _endSale(a);
                   if (v == 'add') _push(ShoeArticleFormScreen(existing: a));
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 'rate', child: Text(Loc.t('Rate for all sizes', 'سب سائز کا ریٹ'))),
                   PopupMenuItem(value: 'info', child: Text(Loc.t('Edit name / brand / type', 'نام / برانڈ / قسم تبدیل کریں'))),
+                  if (!a.onSale)
+                    PopupMenuItem(value: 'sale', child: Text(Loc.t('Put on Sale (old stock)', 'سیل لگائیں (پرانا سٹاک)'))),
+                  if (a.onSale)
+                    PopupMenuItem(value: 'endsale', child: Text(Loc.t('End Sale (normal rate back)', 'سیل ختم (اصل ریٹ واپس)'))),
                   PopupMenuItem(value: 'add', child: Text(Loc.t('Add sizes / colors', 'سائز / رنگ شامل کریں'))),
                 ],
               ),
@@ -245,7 +311,10 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
         const SizedBox(height: 10),
         Row(children: [
           fig(Loc.t('Pairs', 'جوڑے'), _fmt0(a.totalPairs), p.teal),
-          fig(Loc.t('Sale rate', 'سیل ریٹ'), 'Rs ${_fmt0(a.salePrice)}${a.priceVaries ? '+' : ''}', p.textDark),
+          fig(
+              a.onSale ? Loc.t('SALE −${a.salePercent}% (was ${_fmt0(a.normalPrice)})', 'سیل −${a.salePercent}٪ (اصل ${_fmt0(a.normalPrice)})') : Loc.t('Sale rate', 'سیل ریٹ'),
+              'Rs ${_fmt0(a.salePrice)}${a.priceVaries ? '+' : ''}',
+              a.onSale ? p.red : p.textDark),
           if (showCost) fig(Loc.t('Stock value (cost)', 'سٹاک مالیت (لاگت)'), 'Rs ${_fmt0(a.stockValue)}', p.textDark),
           fig(Loc.t('Finished', 'ختم'), '${a.outOfStock.length}', a.outOfStock.isEmpty ? p.textMuted : p.red),
         ]),

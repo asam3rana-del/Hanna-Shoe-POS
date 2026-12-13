@@ -11,6 +11,7 @@ import '../utils/loc.dart';
 import '../widgets/hanna_shoe_logo.dart';
 import 'shoe_article_form_screen.dart';
 import 'shoe_article_screen.dart';
+import 'shoe_old_stock_screen.dart';
 import 'shoe_size_report_screen.dart';
 
 /// Shoe Articles: har article (maslan "Bata 821") ek card — kitne colors / sizes, kul pairs, khatam sizes.
@@ -27,6 +28,7 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
   String? _error;
   String _query = '';
   String _gender = '';
+  bool _onSaleOnly = false;
   StreamSubscription<Object?>? _sub;
 
   @override
@@ -64,7 +66,9 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
     final all = _all;
     final shown = all == null
         ? const <ShoeArticle>[]
-        : all.where((a) => (_gender.isEmpty || a.gender == _gender) && a.matches(_query)).toList();
+        : all
+            .where((a) => (_gender.isEmpty || a.gender == _gender) && (!_onSaleOnly || a.onSale) && a.matches(_query))
+            .toList();
     return Scaffold(
       backgroundColor: p.bg,
       appBar: AppBar(
@@ -72,6 +76,11 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
         foregroundColor: Colors.white,
         title: Text(Loc.t('Shoe Articles', 'جوتوں کے آرٹیکل')),
         actions: [
+          IconButton(
+            tooltip: Loc.t('Old stock & profit', 'پرانا سٹاک اور منافع'),
+            icon: const Icon(Icons.history_toggle_off),
+            onPressed: () => _open(const ShoeOldStockScreen()),
+          ),
           IconButton(
             tooltip: Loc.t('Size stock report', 'سائز سٹاک رپورٹ'),
             icon: const Icon(Icons.straighten),
@@ -125,6 +134,12 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
                                   onSelected: (_) => setState(() => _gender = g),
                                 ),
                               ),
+                            // Sirf wo articles jin par Sale (purana stock) lagi hai.
+                            FilterChip(
+                              label: Text(Loc.t('On Sale', 'سیل پر')),
+                              selected: _onSaleOnly,
+                              onSelected: (v) => setState(() => _onSaleOnly = v),
+                            ),
                           ],
                         ),
                       ),
@@ -248,7 +263,15 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
               Text(Loc.t('pairs', 'جوڑے'), style: TextStyle(fontSize: 11, color: p.textMuted)),
               if (a.salePrice > 0)
                 Text('Rs ${_n(a.salePrice)}${a.priceVaries ? '+' : ''}',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.textDark)),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.onSale ? p.red : p.textDark)),
+              if (a.onSale)
+                Container(
+                  margin: const EdgeInsets.only(top: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(color: p.red, borderRadius: BorderRadius.circular(6)),
+                  child: Text('SALE −${a.salePercent}%',
+                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+                ),
             ]),
           ]),
         ),

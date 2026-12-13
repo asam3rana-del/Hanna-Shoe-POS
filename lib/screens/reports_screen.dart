@@ -9,6 +9,7 @@ import 'inventory_insights_screen.dart';
 import 'monthly_screen.dart';
 import 'party_reports_screen.dart';
 import 'payments_screen.dart';
+import 'shoe_old_stock_screen.dart';
 import 'shoe_size_report_screen.dart';
 import 'returns_report_screen.dart';
 import 'stock_movement_screen.dart';
@@ -148,6 +149,10 @@ class _ReportsBodyState extends State<_ReportsBody> {
             _row(p, Loc.t('Size Stock Report', 'سائز سٹاک رپورٹ'),
                 Loc.t('Finished / low sizes to order, pairs per size', 'ختم / کم سائز جو منگوانے ہیں، سائز وار جوڑے'),
                 p.flatPinkFg, () => _open(const ShoeSizeReportScreen())),
+            _row(p, Loc.t('Old Stock & Profit', 'پرانا سٹاک اور منافع'),
+                Loc.t('Sizes not selling (put on Sale), profit with Sale sales separate',
+                    'نہ بکنے والے سائز (سیل لگائیں)، سیل والی بکری کا منافع الگ'),
+                p.flatAmberFg, () => _open(const ShoeOldStockScreen())),
             if (_anyOf(const ['party_reports', 'payments_report']))
               _section(p, Loc.t('Party reports', 'پارٹی رپورٹس')),
             if (_can('party_reports'))

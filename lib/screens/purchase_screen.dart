@@ -210,7 +210,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   /// Poora rupee ho to bina decimal, warna 2 decimal (line amounts ke liye; bill total ab poore rupee par round hota hai).
   String _fmtMoney(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
-  String get _effectiveUnit => _selectedUnit.isNotEmpty ? _selectedUnit : (_pickedProduct?.unit ?? 'pcs');
+  String get _effectiveUnit => _selectedUnit.isNotEmpty ? _selectedUnit : (_pickedProduct?.unit ?? 'pair');
 
   double get _effectivePaid => effectivePaidInput(_splitPayments, double.tryParse(_paidCtrl.text.trim()) ?? 0.0);
 
@@ -735,7 +735,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
         if (u.name.trim().isNotEmpty) unitNames.add(u.name.trim());
       }
     } catch (_) {}
-    if (unitNames.isEmpty) unitNames.add('pcs');
+    unitNames.add('pair'); // Hanna Footwear: default unit jora
     final categoryNames = <String>['General'];
     try {
       final cats = await CategoryRepository.instance.listAll();
@@ -744,7 +744,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
         if (n.isNotEmpty && !categoryNames.any((e) => e.toLowerCase() == n.toLowerCase())) categoryNames.add(n);
       }
     } catch (_) {}
-    var unit = unitNames.contains(_selectedUnit) ? _selectedUnit : unitNames.first;
+    var unit = unitNames.contains(_selectedUnit) ? _selectedUnit : 'pair';
     var secondaryUnit = 'None';
     var secondaryQty = 0.0;
     var tertiaryUnit = 'None';
@@ -1960,7 +1960,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
 
   Widget _buildItemEntryCard() {
     final picked = _pickedProduct;
-    final unitOptions = picked != null ? picked.unitLadder().map((t) => t.unit).toList() : <String>['pcs'];
+    final unitOptions = picked != null ? picked.unitLadder().map((t) => t.unit).toList() : <String>['pair'];
     final unitValue = unitOptions.contains(_selectedUnit) ? _selectedUnit : unitOptions.first;
     final margin = purchaseMargin(salePriceMain: picked?.salePrice ?? 0.0, purchaseRateMain: _mainRate);
     final qty = double.tryParse(_qtyCtrl.text.trim()) ?? 0.0;

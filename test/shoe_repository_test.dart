@@ -154,4 +154,80 @@ void main() {
       throwsStateError,
     );
   });
+
+  test('purane stock par Sale: rate kam, asal yaad, End Sale par wapas; munafa Sale wali bikri alag', () async {
+    await repo.createArticle(draft, opening: {'Black|8': 3, 'Black|9': 3});
+    var a = (await repo.articles()).single;
+    expect(a.onSale, isFalse);
+
+    // Normal rate par ek pair
+    final nine = a.cell('Black', '9')!.product;
+    await SaleRepository.instance.saveSale(
+      lines: [SaleLine(itemName: nine.name, barcode: nine.barcode, qty: 1, unit: 'pair', unitPrice: 2500, cost: 1800, amount: 2500)],
+      customerName: '',
+      discountInput: 0,
+      paidInput: 2500,
+      saleType: 'retail',
+      saleDateMillis: DateTime.now().millisecondsSinceEpoch,
+    );
+
+    expect(await repo.startSale(a, percent: 20), 6);
+    a = (await repo.articles()).single;
+    expect(a.onSale, isTrue);
+    expect(a.salePrice, 2000);
+    expect(a.normalPrice, 2500);
+    expect(a.salePercent, 20);
+
+    // Sale rate par ek pair (2000)
+    final eight = a.cell('Black', '8')!.product;
+    await SaleRepository.instance.saveSale(
+      lines: [SaleLine(itemName: eight.name, barcode: eight.barcode, qty: 1, unit: 'pair', unitPrice: 2000, cost: 1800, amount: 2000)],
+      customerName: '',
+      discountInput: 0,
+      paidInput: 2000,
+      saleType: 'retail',
+      saleDateMillis: DateTime.now().millisecondsSinceEpoch,
+    );
+
+    final n = DateTime.now();
+    final pr = (await repo.profit(from: DateTime(n.year, n.month, n.day), to: n.add(const Duration(days: 1)))).single;
+    expect(pr.pairs, 2);
+    expect(pr.revenue, 4500);
+    expect(pr.cost, 3600);
+    expect(pr.profit, 900);
+    expect(pr.salePairs, 1);
+    expect(pr.saleProfit, 200);
+    expect(pr.normalProfit, 700);
+
+    // Naam badalne par bhi Sale yaad
+    await repo.updateArticleInfo(a, article: '821', brand: 'Bata', gender: ShoeGender.gents, category: 'Formal');
+    a = (await repo.articles()).single;
+    expect(a.onSale, isTrue);
+
+    expect(await repo.endSale(a), 6);
+    a = (await repo.articles()).single;
+    expect(a.onSale, isFalse);
+    expect(a.salePrice, 2500);
+  });
+
+  test('purana stock: stock hai magar muddat se nahi bika', () async {
+    await repo.createArticle(draft, opening: {'Black|8': 2, 'Brown|7': 1});
+    // Kabhi nahi bika + kabhi khareeda nahi (sirf opening) => purana
+    final old = await repo.oldStock(days: 90);
+    expect(old.map((x) => x.variant.size).toSet(), {'8', '7'});
+    expect(old.every((x) => x.lastSold == null), isTrue);
+    // Aaj bika => purana nahi
+    final a = (await repo.articles()).single;
+    final eight = a.cell('Black', '8')!.product;
+    await SaleRepository.instance.saveSale(
+      lines: [SaleLine(itemName: eight.name, barcode: eight.barcode, qty: 1, unit: 'pair', unitPrice: 2500, cost: 1800, amount: 2500)],
+      customerName: '',
+      discountInput: 0,
+      paidInput: 2500,
+      saleType: 'retail',
+      saleDateMillis: DateTime.now().millisecondsSinceEpoch,
+    );
+    final old2 = await repo.oldStock(days: 90);
+    expect(old2.map((x) => x.variant.size), ['7']);
+  });
 }

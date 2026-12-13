@@ -32,6 +32,35 @@ class ShoeExchangeResult {
   double get difference => newTotal - returnedTotal;
 }
 
+/// Purana stock: jo size stock mein hai magar [ShoeRepository.oldStock] ke din se nahi bika.
+class ShoeOldStock {
+  const ShoeOldStock(this.variant, this.lastSold, this.lastBought);
+  final ShoeVariant variant;
+
+  /// Aakhri bikri (null = kabhi nahi bika).
+  final DateTime? lastSold;
+
+  /// Aakhri khareed (null = sirf opening stock).
+  final DateTime? lastBought;
+}
+
+/// Ek article ka munafa (muddat mein): poori bikri aur us mein se Sale (purana stock / discount) wali alag.
+class ShoeProfit {
+  ShoeProfit(this.articleKey, this.title);
+  final String articleKey;
+  final String title;
+  double pairs = 0, revenue = 0, cost = 0;
+  double salePairs = 0, saleRevenue = 0, saleCost = 0;
+
+  double get profit => revenue - cost;
+  double get saleProfit => saleRevenue - saleCost;
+  double get normalPairs => pairs - salePairs;
+  double get normalProfit => profit - saleProfit;
+
+  /// Munafa % (bikri par).
+  double get margin => revenue <= 0 ? 0 : profit / revenue * 100;
+}
+
 /// Kis article / size ki kitni bikri (pairs) — "best sellers".
 class ShoeSales {
   const ShoeSales(this.variant, this.pairs, this.amount);
@@ -142,7 +171,7 @@ class ShoeRepository {
       await ProductRepository.instance.upsert(cur.copyWith(
         name: shoeVariantName(art, v.color, v.size),
         category: category.trim(),
-        searchTag: ShoeTag.build(article: art, color: v.color, size: v.size, gender: gender, brand: brand),
+        searchTag: v.retag(article: art, gender: gender, brand: brand),
       ));
       n++;
     }
@@ -220,6 +249,121 @@ class ShoeRepository {
       [if (q.isNotEmpty) '%$q%', limit],
     );
     return rows.map(Sale.fromMap).toList();
+  }
+
+  /// Purane stock par **Sale**: har size ka rate [percent] % kam (ya seedha [price]). Asal rate tag mein yaad
+  /// rehta hai (pehle se Sale ho to asal wahi rehta hai). Wapas: kitne sizes.
+  Future<int> startSale(ShoeArticle a, {double percent = 0, double price = 0}) async {
+    if (percent <= 0 && price <= 0) throw ArgumentError('Discount % ya Sale rate likhein');
+    if (percent >= 100) throw ArgumentError('Discount 100% se kam ho');
+    var n = 0;
+    for (final v in a.variants) {
+      final cur = await ProductRepository.instance.find(v.product.barcode);
+      if (cur == null) continue;
+      final cv = ShoeVariant.fromProduct(cur) ?? v;
+      final regular = cv.normalPrice;
+      if (regular <= 0) continue;
+      final newPrice = price > 0 ? price : (regular * (100 - percent) / 100).roundToDouble();
+      await ProductRepository.instance.upsert(cur.copyWith(
+        salePrice: newPrice,
+        searchTag: ShoeTag.build(
+            article: cv.article, color: cv.color, size: cv.size, gender: cv.gender, brand: cv.brand, regularPrice: regular),
+      ));
+      n++;
+    }
+    return n;
+  }
+
+  /// Sale khatam: asal rate wapas.
+  Future<int> endSale(ShoeArticle a) async {
+    var n = 0;
+    for (final v in a.variants) {
+      final cur = await ProductRepository.instance.find(v.product.barcode);
+      if (cur == null) continue;
+      final cv = ShoeVariant.fromProduct(cur);
+      if (cv == null || !cv.onSale) continue;
+      await ProductRepository.instance.upsert(cur.copyWith(
+        salePrice: cv.regularPrice,
+        searchTag: ShoeTag.build(article: cv.article, color: cv.color, size: cv.size, gender: cv.gender, brand: cv.brand),
+      ));
+      n++;
+    }
+    return n;
+  }
+
+  /// Purana stock: stock mein hai magar pichhle [days] din mein nahi bika (kabhi nahi bika wale bhi).
+  Future<List<ShoeOldStock>> oldStock({int days = 90, DateTime? now}) async {
+    final db = await AppDatabase.instance.database;
+    final cutoff = (now ?? DateTime.now()).subtract(Duration(days: days));
+    final sold = {
+      for (final r in await db.rawQuery(
+          "SELECT si.barcode AS b, MAX(s.createdAt) AS t FROM sale_items si JOIN sales s ON s.invoice = si.invoice "
+          "WHERE s.status != 'returned' AND si.barcode LIKE 'S%' GROUP BY si.barcode"))
+        '${r['b']}': (r['t'] as num?)?.toInt() ?? 0,
+    };
+    final bought = {
+      for (final r in await db.rawQuery(
+          "SELECT pi.barcode AS b, MAX(p.createdAt) AS t FROM purchase_items pi JOIN purchases p ON p.billNo = pi.billNo "
+          "WHERE p.status != 'deleted' AND pi.barcode LIKE 'S%' GROUP BY pi.barcode"))
+        '${r['b']}': (r['t'] as num?)?.toInt() ?? 0,
+    };
+    DateTime? at(int? ms) => (ms == null || ms <= 0) ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+    final out = <ShoeOldStock>[];
+    for (final v in await variants()) {
+      if (v.stock <= 0) continue;
+      final ls = at(sold[v.product.barcode]);
+      if (ls != null && ls.isAfter(cutoff)) continue;
+      final lb = at(bought[v.product.barcode]);
+      // Haal hi mein aaya maal (kabhi nahi bika magar naya khareeda) purana nahi.
+      if (ls == null && lb != null && lb.isAfter(cutoff)) continue;
+      out.add(ShoeOldStock(v, ls, lb));
+    }
+    return out;
+  }
+
+  /// Munafa [from]..[to] (wapas hui bills ke baghair). Bill ka discount lines mein baant kar asal bikri.
+  /// "Sale" wali bikri = jo joota asal rate se kam par bika (purane stock ki Sale ya bill par discount).
+  Future<List<ShoeProfit>> profit({required DateTime from, required DateTime to}) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery(
+      'SELECT si.barcode AS b, si.qty AS q, si.unitPrice AS up, si.cost AS c, si.amount AS a, s.invoice AS inv, s.total AS tot '
+      'FROM sale_items si JOIN sales s ON s.invoice = si.invoice '
+      "WHERE s.status != 'returned' AND s.createdAt >= ? AND s.createdAt < ?",
+      [from.millisecondsSinceEpoch, to.millisecondsSinceEpoch],
+    );
+    // Bill ka discount: bill ki lines ka jor vs bill ka total.
+    final lineSum = <String, double>{};
+    final billTotal = <String, double>{};
+    for (final r in rows) {
+      final inv = '${r['inv']}';
+      lineSum[inv] = (lineSum[inv] ?? 0) + ((r['a'] as num?) ?? 0).toDouble();
+      billTotal[inv] = ((r['tot'] as num?) ?? 0).toDouble();
+    }
+    final byCode = {for (final v in await variants()) v.product.barcode: v};
+    final out = <String, ShoeProfit>{};
+    for (final r in rows) {
+      final v = byCode['${r['b']}'];
+      if (v == null) continue;
+      final inv = '${r['inv']}';
+      final ls = lineSum[inv] ?? 0;
+      final scale = ls > 0.009 ? (billTotal[inv] ?? ls) / ls : 1.0;
+      final qty = ((r['q'] as num?) ?? 0).toDouble();
+      final revenue = ((r['a'] as num?) ?? 0).toDouble() * scale;
+      final cost = ((r['c'] as num?) ?? 0).toDouble();
+      final perPair = qty > 0 ? revenue / qty : 0.0;
+      final p = out.putIfAbsent(
+          v.articleKey, () => ShoeProfit(v.articleKey, v.brand.isEmpty ? v.article : '${v.brand} ${v.article}'));
+      p.pairs += qty;
+      p.revenue += revenue;
+      p.cost += cost;
+      if (v.normalPrice > 0 && perPair < v.normalPrice - 0.5) {
+        p.salePairs += qty;
+        p.saleRevenue += revenue;
+        p.saleCost += cost;
+      }
+    }
+    final list = out.values.toList()..sort((a, b) => b.profit.compareTo(a.profit));
+    return list;
   }
 
   /// Pichhle [days] din mein har size ki bikri (wapas hui bills ke baghair), zyada bikne wale pehle.

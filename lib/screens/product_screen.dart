@@ -43,7 +43,7 @@ class _ProductScreenState extends State<ProductScreen> {
   String _expiry = '';
   final _searchCtrl = TextEditingController();
 
-  String _primaryUnit = 'pcs';
+  String _primaryUnit = 'pair'; // Hanna Footwear: default unit jora (pair)
   String _secondaryUnit = 'None';
   double _secondaryQty = 0.0;
   String _tertiaryUnit = 'None';
@@ -51,7 +51,7 @@ class _ProductScreenState extends State<ProductScreen> {
   // Manual default-unit choices (-1 = Auto), set from the unit dialog.
   int _defaultUnitIndex = -1;
   int _quickSaleDefaultUnitIndex = -1;
-  String _openingStockUnit = 'pcs';
+  String _openingStockUnit = 'pair';
 
   Product? _editing;
   String _search = '';
@@ -184,7 +184,7 @@ class _ProductScreenState extends State<ProductScreen> {
       _nameCtrl.text = p.name;
       _categoryCtrl.text = p.category;
       _tagCtrl.text = p.searchTag;
-      _primaryUnit = p.unit.isEmpty ? 'pcs' : p.unit;
+      _primaryUnit = p.unit.isEmpty ? 'pair' : p.unit;
       _secondaryUnit = p.secondaryUnit.isEmpty ? 'None' : p.secondaryUnit;
       _secondaryQty = p.secondaryUnitQty;
       _tertiaryUnit = p.tertiaryUnit.isEmpty ? 'None' : p.tertiaryUnit;
@@ -223,14 +223,14 @@ class _ProductScreenState extends State<ProductScreen> {
       _stockCtrl.clear();
       _reorderCtrl.clear();
       _expiry = '';
-      _primaryUnit = 'pcs';
+      _primaryUnit = 'pair';
       _secondaryUnit = 'None';
       _secondaryQty = 0.0;
       _tertiaryUnit = 'None';
       _tertiaryQty = 0.0;
       _defaultUnitIndex = -1;
       _quickSaleDefaultUnitIndex = -1;
-      _openingStockUnit = 'pcs';
+      _openingStockUnit = 'pair';
       _editing = null;
     });
   }
