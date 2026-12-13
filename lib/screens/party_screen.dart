@@ -805,15 +805,7 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
-        if (_showingCustomers) ...[
-          const SizedBox(height: 10),
-          TextField(
-            controller: _credit,
-            keyboardType: money,
-            style: TextStyle(color: p.textDark),
-            decoration: _fieldDeco(p, Loc.t('Credit Limit (optional)', 'کریڈٹ لیمٹ (اختیاری)')),
-          ),
-        ],
+        // Hanna Footwear: Credit Limit aur Stuck Balance ke khane hataye (saada form) — naye customer par dono 0.
         const SizedBox(height: 10),
         TextField(
           controller: _opening,
@@ -822,18 +814,6 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
           decoration: _fieldDeco(p, Loc.t('Opening Balance (Rs, if any previous due)',
               'ابتدائی بیلنس (روپے، اگر کوئی پرانا واجب الادا ہو)')),
         ),
-        if (_showingCustomers && _canEditStuck) ...[
-          const SizedBox(height: 10),
-          TextField(
-            controller: _stuck,
-            keyboardType: money,
-            style: TextStyle(color: p.textDark),
-            decoration: _fieldDeco(
-                p,
-                Loc.t("Stuck Balance (Rs, optional — old amount that doesn't move)",
-                    'اسٹک بیلنس (روپے، اختیاری — پرانا رکا ہوا رقم)')),
-          ),
-        ],
         const SizedBox(height: 14),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -901,12 +881,7 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
         chip(Loc.t('Dues only', 'صرف واجبات'), Icons.account_balance_wallet_outlined,
             () => setState(() => _duesOnly = !_duesOnly),
             active: _duesOnly),
-        chip(Loc.t('Fix Balances', 'بیلنس ٹھیک کریں'), Icons.sync, guard(_fixBalances)),
-        chip(Loc.t('Merge Duplicates', 'ڈپلیکیٹ ملائیں'), Icons.people_outline, guard(_mergeDuplicates)),
-        chip(Loc.t('Cleanup Payments', 'ادائیگیاں صاف کریں'), Icons.account_balance_wallet_outlined,
-            guard(_cleanupPayments)),
-        chip(Loc.t('Cleanup Orphaned', 'بے مالک صاف کریں'), Icons.account_balance_wallet_outlined,
-            guard(_cleanupOrphaned)),
+        // Hanna Footwear: Fix Balances, Merge Duplicates, Cleanup Payments / Orphaned hataye (saada).
       ]),
     );
   }

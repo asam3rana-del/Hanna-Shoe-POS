@@ -66,19 +66,11 @@ Future<bool> showEditCustomerDialog(BuildContext context, Customer c) async {
                   keyboardType: TextInputType.phone,
                   decoration: _dlgDeco(Loc.t('Phone', 'فون')).copyWith(suffixIcon: ContactPickButton(phone: phone))),
               const SizedBox(height: 10),
-              TextField(controller: limit, keyboardType: money, decoration: _dlgDeco(Loc.t('Credit Limit', 'کریڈٹ لیمٹ'))),
-              const SizedBox(height: 10),
+              // Hanna Footwear: Credit Limit aur Stuck Balance ke khane nahi (saada); maujooda values waisi hi save hoti hain.
               TextField(
                   controller: opening,
                   keyboardType: money,
                   decoration: _dlgDeco(Loc.t('Opening Balance (empty = 0)', 'ابتدائی بیلنس (خالی = 0)'))),
-              if (stuck != null) ...[
-                const SizedBox(height: 10),
-                TextField(
-                    controller: stuck,
-                    keyboardType: money,
-                    decoration: _dlgDeco(Loc.t('Stuck Balance (optional)', 'اسٹک بیلنس (اختیاری)'))),
-              ],
               if (canEditStuck) ...[
                 const SizedBox(height: 10),
                 // Rate-type: sale mein is customer ko chunte hi rate khud isi hisab se lagta hai.
