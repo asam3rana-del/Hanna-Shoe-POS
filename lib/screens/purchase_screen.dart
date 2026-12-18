@@ -1164,6 +1164,27 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
       }
     }
 
+    // 2) Andaza: same supplier + same total + aas-paas ki date (alag din ka bhi).
+    final dup = await _repo.findPossibleDuplicate(
+      supplierName: party,
+      total: grandTotal,
+      dateMillis: _purchaseDate.millisecondsSinceEpoch,
+      excludeBillNo: widget.editBillNo,
+    );
+    if (!mounted) return;
+    if (dup != null) {
+      final when = DateFormat('dd MMM yyyy').format(DateTime.fromMillisecondsSinceEpoch(dup.createdAt));
+      final go = await _confirm(
+        title: Loc.t('Possible Duplicate Bill', 'ممکنہ ڈپلیکیٹ بل'),
+        message: Loc.t(
+          'A purchase from $party for Rs ${_fmtMoney(grandTotal)} was already saved on $when (Bill #${dup.billNo}).\n\nSave this one anyway?',
+          '$party کی طرف سے Rs ${_fmtMoney(grandTotal)} کی خریداری پہلے ہی $when کو محفوظ ہو چکی ہے (بل نمبر ${dup.billNo})۔\n\nکیا پھر بھی محفوظ کریں؟',
+        ),
+        yes: Loc.t('Save Anyway', 'پھر بھی محفوظ کریں'),
+      );
+      if (!go || !mounted) return;
+    }
+
     final snapshotLines = List<PurchaseLine>.of(_lines);
     final snapshotDate = _purchaseDate;
     final snapshotMethod = paymentMethodLabel(paid: paid, payments: _splitPayments, singleMethod: _paymentMethod);

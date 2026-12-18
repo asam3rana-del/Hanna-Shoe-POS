@@ -241,11 +241,47 @@ class _ProductScreenState extends State<ProductScreen> {
     });
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool confirmedDuplicate = false}) async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       _toast(Loc.t('Product Name is required', 'پروڈکٹ کا نام ضروری ہے'));
       return;
+    }
+
+    // Kotlin "Possible Duplicate Item": same naam (case-insensitive) ka doosra product ho to confirm.
+    if (!confirmedDuplicate) {
+      final all = await ProductRepository.instance.listAll();
+      if (!mounted) return;
+      Product? dupe;
+      for (final p in all) {
+        if (p.name.toLowerCase() == name.toLowerCase() && p.barcode != _editing?.barcode) {
+          dupe = p;
+          break;
+        }
+      }
+      if (dupe != null) {
+        final d = dupe;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(Loc.t('Possible Duplicate Item', 'ممکنہ ڈپلیکیٹ آئٹم')),
+            content: Text(Loc.t(
+              'An item named "${d.name}" already exists (stock: ${_trimNum(d.stock)} ${d.unit}).\n\n'
+                  'Saving this as a new item will make two products with the same name, which can cause the wrong one to be picked during Sale/Purchase.\n\n'
+                  'Save this one anyway?',
+              '"${d.name}" نام کا آئٹم پہلے سے موجود ہے (اسٹاک: ${_trimNum(d.stock)} ${d.unit})۔\n\n'
+                  'اسے نئے آئٹم کے طور پر محفوظ کرنے سے ایک ہی نام کے دو پروڈکٹس بن جائیں گے، جس سے Sale/Purchase کے دوران غلط آئٹم منتخب ہو سکتا ہے۔\n\n'
+                  'پھر بھی محفوظ کریں؟',
+            )),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(Loc.t('Cancel', 'منسوخ کریں'))),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(Loc.t('Save Anyway', 'پھر بھی محفوظ کریں'))),
+            ],
+          ),
+        );
+        if (ok != true) return;
+        if (!mounted) return;
+      }
     }
 
     if (_primaryUnit.trim().isEmpty) {
