@@ -957,19 +957,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       return;
     }
 
-    // Double-bill alert. Skipped on the credit-limit retry (the cashier has
-    // already confirmed this exact bill once), like Kotlin's override path.
-    if (!skipDuplicateCheck) {
-      final dup = await SaleRepository.instance.findDuplicateSale(
-        customerName: _customerCtrl.text.trim(),
-        total: totals.total,
-        saleDateMillis: _saleDate.millisecondsSinceEpoch,
-        excludeInvoice: widget.editInvoice,
-      );
-      if (!mounted) return;
-      if (dup != null && !await _confirmDuplicate(dup, totals.total)) return;
-    }
-
     // Cost guard: kisi line ki cost uski sale amount se bohat zyada ho to bill ka profit bigad jayega.
     if (!skipDuplicateCheck) {
       final suspects = [for (final l in _lines) if (isSuspiciousLineCost(l.cost, l.amount)) l];
@@ -1629,31 +1616,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       }
     });
     return fixed.length;
-  }
-
-  Future<bool> _confirmDuplicate(Sale dup, double total) async {
-    final fmt = DateFormat('dd MMM yyyy, hh:mm a');
-    final who = _customerCtrl.text.trim().isEmpty ? 'Walk-in' : _customerCtrl.text.trim();
-    final when = fmt.format(DateTime.fromMillisecondsSinceEpoch(dup.createdAt));
-    final amount = total.toStringAsFixed(0);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(Loc.t('Possible Duplicate Bill', 'ممکنہ ڈپلیکیٹ بل')),
-        content: Text(Loc.t(
-          'A sale for $who of Rs $amount was already saved on $when (Invoice #${dup.invoice}).\n\nSave this one anyway?',
-          '$who کے لیے Rs $amount کی سیل پہلے ہی $when کو محفوظ ہو چکی ہے (انوائس نمبر ${dup.invoice})۔\n\nکیا پھر بھی محفوظ کریں؟',
-        )),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ کریں'))),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(Loc.t('Save Anyway', 'پھر بھی محفوظ کریں')),
-          ),
-        ],
-      ),
-    );
-    return ok == true;
   }
 
   void _applySplitPayments(List<PayEntry> entries) {

@@ -42,6 +42,26 @@ class BackupHelper {
   static String? lastImportSummary;
 
   static const folderName = 'Hanna Footwear Backups';
+
+  /// Settings ka dukaan ka naam (khali = "Hanna Footwear"). Backup file / share / report par yahi aata hai.
+  static Future<String> shopName() async {
+    try {
+      final db = await AppDatabase.instance.database;
+      final r = await db.query('app_settings', where: 'key = ?', whereArgs: ['shop_name'], limit: 1);
+      final n = r.isEmpty ? '' : (r.first['value'] as String? ?? '').trim();
+      return n.isEmpty ? 'Hanna Footwear' : n;
+    } catch (_) {
+      return 'Hanna Footwear';
+    }
+  }
+
+  /// File naam ke liye: harf / number (Urdu bhi), baqi sab "_" (maslan "Ali Shoes & Co." -> "Ali_Shoes_Co").
+  static String fileSafe(String name) {
+    var s = name.trim().replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '_');
+    s = s.replaceAll(RegExp(r'^_+|_+$'), '');
+    if (s.length > 40) s = s.substring(0, 40);
+    return s.isEmpty ? 'HannaFootwear' : s;
+  }
   static const backupExtension = 'ibbackup';
   static const _lastBackupKey = 'backup_throttle_last_backup_at_millis';
   static const _pendingDownloadsKey = 'backup_downloads_pending';
@@ -150,7 +170,7 @@ class BackupHelper {
 
     final stamp = DateFormat('yyyy-MM-dd_HH-mm').format(DateTime.now());
     final tag = await deviceTag();
-    final fileName = 'HannaFootwear_${tag}_backup_$stamp.$backupExtension';
+    final fileName = '${fileSafe(await shopName())}_${tag}_backup_$stamp.$backupExtension';
     // Password pehle: Keystore kharab ho to yahin ruk jao (naya password nahi banta).
     final password = await BackupPasswordStore.getOrCreate();
     final dest = File(p.join((await backupFolder()).path, fileName));
@@ -218,7 +238,7 @@ class BackupHelper {
   /// Backup file ko share sheet (Drive / WhatsApp / Gmail ...) se bhejta hai.
   static Future<bool> shareBackup(File file) async {
     try {
-      final r = await Share.shareXFiles([XFile(file.path)], subject: 'Hanna Footwear backup');
+      final r = await Share.shareXFiles([XFile(file.path)], subject: '${await shopName()} backup');
       // Kahin bhi bheja (WhatsApp / Drive ...) => "bahar backup" ho gaya; sirf band (dismiss) kiya to nahi.
       if (r.status != ShareResultStatus.dismissed) await OffsiteBackup.markShared();
       return true;

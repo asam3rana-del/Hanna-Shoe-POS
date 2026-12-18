@@ -15,6 +15,7 @@ import '../db/party_repository.dart' as pr;
 import '../models/product.dart';
 import '../utils/pdf_urdu.dart';
 import '../db/unit_cost.dart';
+import 'backup_helper.dart';
 
 /// Mirrors BackupExportActivity.kt (data + CSV + PDF hissa; screen `backup_export_screen.dart` mein).
 /// Sales, Purchases, Day Book, Customers/Suppliers (+ledgers), Products/Stock, Expenses, Cash/Bank
@@ -419,13 +420,13 @@ class BackupExport {
     );
   }
 
-  static Future<Uint8List> buildPdf(BackupData data, int start, int end, {DateTime? generatedAt}) async {
+  static Future<Uint8List> buildPdf(BackupData data, int start, int end, {DateTime? generatedAt, String shopName = 'Hanna Footwear'}) async {
     final doc = pw.Document(theme: await _theme());
     final gen = DateFormat('dd MMM yyyy hh:mm a').format(generatedAt ?? DateTime.now());
 
     final t = data.totals;
     List<pw.Widget> makeWidgets() => <pw.Widget>[
-      pw.Text('Hanna Footwear - Business Backup Report',
+      pw.Text('$shopName - Business Backup Report',
           style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: _navy)),
       pw.SizedBox(height: 4),
       pw.Text('Period: ${rangeText(start, end)}     |     Generated: $gen',
@@ -506,12 +507,13 @@ class BackupExport {
   static Future<ExportFiles> run(int start, int end, String labelForFile) async {
     final data = await collect(start, end);
     final stamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
-    final baseName = 'HannaFootwear_Backup_${labelForFile}_$stamp';
+    final shop = await BackupHelper.shopName();
+    final baseName = '${BackupHelper.fileSafe(shop)}_Backup_${labelForFile}_$stamp';
     final dir = Directory(p.join((await getTemporaryDirectory()).path, 'backups'));
     if (!await dir.exists()) await dir.create(recursive: true);
 
     final pdfFile = File(p.join(dir.path, '$baseName.pdf'));
-    await pdfFile.writeAsBytes(await buildPdf(data, start, end), flush: true);
+    await pdfFile.writeAsBytes(await buildPdf(data, start, end, shopName: shop), flush: true);
     final csvFile = File(p.join(dir.path, '$baseName.csv'));
     await csvFile.writeAsString(buildCsv(data), flush: true);
     return ExportFiles(pdfFile, csvFile);
