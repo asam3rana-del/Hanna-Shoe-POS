@@ -29,6 +29,7 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
   String _query = '';
   String _gender = '';
   bool _onSaleOnly = false;
+  String _cat = '';
   StreamSubscription<Object?>? _sub;
 
   @override
@@ -55,6 +56,36 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
     }
   }
 
+  /// Qism (category) se filter — sirf wo qismen jin ke articles hain.
+  Widget _categoryBar(List<ShoeArticle> all) {
+    final cats = <String>[];
+    for (final a in all) {
+      final c = a.category.trim();
+      if (c.isNotEmpty && !cats.any((x) => x.toLowerCase() == c.toLowerCase())) cats.add(c);
+    }
+    if (cats.isEmpty) return const SizedBox.shrink();
+    cats.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        children: [
+          for (final c in ['', ...cats])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: ChoiceChip(
+                avatar: c.isEmpty ? const Icon(Icons.category_outlined, size: 16) : null,
+                label: Text(c.isEmpty ? Loc.t('All types', 'سب اقسام') : c),
+                selected: _cat.toLowerCase() == c.toLowerCase(),
+                onSelected: (_) => setState(() => _cat = c),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _open(Widget w) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
     _load();
@@ -67,7 +98,11 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
     final shown = all == null
         ? const <ShoeArticle>[]
         : all
-            .where((a) => (_gender.isEmpty || a.gender == _gender) && (!_onSaleOnly || a.onSale) && a.matches(_query))
+            .where((a) =>
+                (_gender.isEmpty || a.gender == _gender) &&
+                (_cat.isEmpty || a.category.toLowerCase() == _cat.toLowerCase()) &&
+                (!_onSaleOnly || a.onSale) &&
+                a.matches(_query))
             .toList();
     return Scaffold(
       backgroundColor: p.bg,
@@ -143,6 +178,7 @@ class _ShoeArticlesScreenState extends State<ShoeArticlesScreen> {
                           ],
                         ),
                       ),
+                      _categoryBar(all),
                       _summary(p, shown),
                       Expanded(
                         child: shown.isEmpty

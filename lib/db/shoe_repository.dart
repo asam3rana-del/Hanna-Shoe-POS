@@ -1,9 +1,11 @@
+import '../models/category_unit.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/shoe.dart';
 import '../services/session.dart';
 import '../sync/device_tag.dart';
 import 'app_database.dart';
+import 'category_unit_repository.dart';
 import 'product_repository.dart';
 import 'sale_repository.dart';
 
@@ -168,7 +170,34 @@ class ShoeRepository {
         made++;
       }
     }
+    if (made > 0) await rememberCategory(d.category);
     return made;
+  }
+
+  /// Nayi qism (Joggers, Sandal ...) categories list mein bhi — Items filter, Purchase aur agle article mein nazar aaye.
+  Future<void> rememberCategory(String category) async {
+    final c = category.trim();
+    if (c.isEmpty) return;
+    final have = await CategoryRepository.instance.listAll();
+    if (have.any((x) => x.name.toLowerCase() == c.toLowerCase())) return;
+    await CategoryRepository.instance.insert(Category(c));
+  }
+
+  /// Saari qismen: bani hui categories + articles par lagi hui (dohri nahi).
+  Future<List<String>> categories() async {
+    final out = <String>[];
+    void add(String c) {
+      final t = c.trim();
+      if (t.isNotEmpty && !out.any((x) => x.toLowerCase() == t.toLowerCase())) out.add(t);
+    }
+    for (final c in await CategoryRepository.instance.listAll()) {
+      add(c.name);
+    }
+    for (final a in await articles()) {
+      add(a.category);
+    }
+    out.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return out;
   }
 
   /// Faltu khane: stock 0 aur kabhi kisi sale / khareed / wapsi mein nahi aaye (sirf "bane" the).
@@ -248,6 +277,7 @@ class ShoeRepository {
       ));
       n++;
     }
+    await rememberCategory(category);
     return n;
   }
 

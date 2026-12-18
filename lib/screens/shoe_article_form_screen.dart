@@ -37,9 +37,20 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
 
   ShoeArticle? get _ex => widget.existing;
 
+  /// Chips: aam qismen + dukaan ki apni banayi hui (Items / pehle articles se).
+  List<String> _catChips = List.of(_categories);
+
   @override
   void initState() {
     super.initState();
+    ShoeRepository.instance.categories().then((mine) {
+      if (!mounted) return;
+      final all = List.of(_categories);
+      for (final c in mine) {
+        if (!all.any((x) => x.toLowerCase() == c.toLowerCase())) all.add(c);
+      }
+      setState(() => _catChips = all);
+    });
     final a = _ex;
     if (a != null) {
       _article.text = a.article;
@@ -268,11 +279,12 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
             ),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 4, children: [
-              for (final c in _categories)
-                ActionChip(
+              for (final c in _catChips)
+                ChoiceChip(
                   label: Text(c, style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
-                  onPressed: () => setState(() => _category.text = c),
+                  selected: _category.text.trim().toLowerCase() == c.toLowerCase(),
+                  onSelected: (_) => setState(() => _category.text = c),
                 ),
             ]),
             _section(p, Loc.t('Colors & sizes', 'رنگ اور سائز')),

@@ -131,6 +131,13 @@ void main() {
     expect(shoeArticleKey(' 821   Oxford ', 'Bata'), shoeArticleKey('821 oxford', 'BATA'));
   });
 
+  test('article ki qism categories mein bhi jati hai (dohri nahi)', () async {
+    await repo.createArticle(const ShoeArticleDraft(article: 'J1', category: 'Joggers', colors: [''], sizes: ['8'], salePrice: 1));
+    await repo.createArticle(const ShoeArticleDraft(article: 'J2', category: 'joggers', colors: [''], sizes: ['8'], salePrice: 1));
+    final cats = await repo.categories();
+    expect(cats.where((c) => c.toLowerCase() == 'joggers').length, 1);
+  });
+
   test('saare sizes ka rate ek saath', () async {
     await repo.createArticle(draft);
     final a = (await repo.articles()).single;
