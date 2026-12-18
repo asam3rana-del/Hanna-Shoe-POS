@@ -108,6 +108,21 @@ void main() {
     expect(a.variants.map((v) => v.product.barcode).toSet().length, 4);
   });
 
+  test('khali faltu sizes hatana: stock / history wale nahi chhere', () async {
+    await repo.createArticle(const ShoeArticleDraft(article: '606', colors: [''], sizes: ['39', '40', '41', '42'], salePrice: 2000),
+        opening: {'|40': 2});
+    var a = (await repo.articles()).single;
+    final empty = await repo.unusedEmptySizes(a);
+    expect(empty.map((v) => v.size).toList()..sort(), ['39', '41', '42']);
+    // Sync baqi ho to delete ruk jata hai (cloud ka hisaab) — test mein sab synced maan lo.
+    await (await AppDatabase.instance.database).update('sync_queue', {'syncedAt': 1});
+    final (removed, blocked) = await repo.removeUnusedEmptySizes(a);
+    expect((removed, blocked), (3, 0));
+    a = (await repo.articles()).single;
+    expect(a.sizes, ['40']);
+    expect(await stockOf(a, '', '40'), 2);
+  });
+
   test('existing: same naam ke do mukhtalif brand hon to andaza nahi', () async {
     await repo.createArticle(const ShoeArticleDraft(article: '77', brand: 'Bata', colors: [''], sizes: ['8'], salePrice: 1));
     await repo.createArticle(const ShoeArticleDraft(article: '77', brand: 'Servis', colors: [''], sizes: ['8'], salePrice: 1));

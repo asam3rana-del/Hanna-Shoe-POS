@@ -147,6 +147,44 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
     }
   }
 
+  Future<void> _removeEmpty(ShoeArticle a) async {
+    final list = await ShoeRepository.instance.unusedEmptySizes(a);
+    if (!mounted) return;
+    if (list.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(Loc.t('No extra sizes — every size has stock or history', 'کوئی فالتو سائز نہیں — ہر سائز کا سٹاک یا ریکارڈ ہے'))));
+      return;
+    }
+    final names = list.map((v) => v.color.isEmpty ? '#${v.size}' : '${v.color} #${v.size}').join(', ');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Loc.t('Remove empty sizes?', 'خالی سائز ہٹائیں؟')),
+        content: Text(Loc.t(
+            'These ${list.length} sizes have 0 stock and were never bought, sold or returned:\n\n$names\n\nThey go to the Recycle Bin. Sizes with stock or any history are not touched.',
+            'ان ${list.length} سائز کا سٹاک 0 ہے اور کبھی خریدے، بیچے یا واپس نہیں ہوئے:\n\n$names\n\nیہ Recycle Bin میں چلے جائیں گے۔ جن سائز کا سٹاک یا ریکارڈ ہے وہ نہیں چھیڑے جائیں گے۔')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Remove', 'ہٹائیں'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      final (removed, blocked) = await ShoeRepository.instance.removeUnusedEmptySizes(a);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(blocked == 0
+            ? Loc.t('$removed empty sizes removed', '$removed خالی سائز ہٹا دیے')
+            : Loc.t('$removed removed • $blocked waiting for sync — turn on internet and try again',
+                '$removed ہٹا دیے • $blocked سنک باقی — انٹرنیٹ آن کر کے دوبارہ کریں')),
+      ));
+      _load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
   Future<void> _endSale(ShoeArticle a) async {
     final n = await ShoeRepository.instance.endSale(a);
     if (!mounted) return;
@@ -240,6 +278,7 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
                   if (v == 'sale') _startSale(a);
                   if (v == 'endsale') _endSale(a);
                   if (v == 'add') _push(ShoeArticleFormScreen(existing: a));
+                  if (v == 'empty') _removeEmpty(a);
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 'rate', child: Text(Loc.t('Rate for all sizes', 'سب سائز کا ریٹ'))),
@@ -249,6 +288,7 @@ class _ShoeArticleScreenState extends State<ShoeArticleScreen> {
                   if (a.onSale)
                     PopupMenuItem(value: 'endsale', child: Text(Loc.t('End Sale (normal rate back)', 'سیل ختم (اصل ریٹ واپس)'))),
                   PopupMenuItem(value: 'add', child: Text(Loc.t('Add sizes / colors', 'سائز / رنگ شامل کریں'))),
+                  PopupMenuItem(value: 'empty', child: Text(Loc.t('Remove empty sizes', 'خالی سائز ہٹائیں'))),
                 ],
               ),
           ],

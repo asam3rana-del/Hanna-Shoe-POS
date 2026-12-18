@@ -171,6 +171,44 @@ class ShoeRepository {
     return made;
   }
 
+  /// Faltu khane: stock 0 aur kabhi kisi sale / khareed / wapsi mein nahi aaye (sirf "bane" the).
+  /// Bika hua (khatam) size is mein nahi aata — us ki history hai aur dobara mangwana hota hai.
+  Future<List<ShoeVariant>> unusedEmptySizes(ShoeArticle a) async {
+    final db = await AppDatabase.instance.database;
+    final out = <ShoeVariant>[];
+    for (final v in a.variants) {
+      if (v.product.stock.abs() > 1e-9) continue;
+      final code = v.product.barcode;
+      var used = false;
+      for (final t in const ['sale_items', 'purchase_items', 'returns']) {
+        final r = await db.rawQuery('SELECT 1 FROM $t WHERE barcode = ? LIMIT 1', [code]);
+        if (r.isNotEmpty) {
+          used = true;
+          break;
+        }
+      }
+      if (!used) out.add(v);
+    }
+    // Article ka kam az kam ek size rahe (warna article hi gayab ho jata).
+    if (out.length == a.variants.length && out.isNotEmpty) out.removeAt(0);
+    return out;
+  }
+
+  /// [unusedEmptySizes] hatao (Recycle Bin mein jate hain). Wapas: (hataye, sync baqi hone ki wajah se ruke).
+  Future<(int, int)> removeUnusedEmptySizes(ShoeArticle a) async {
+    if (!Session.isAdmin) throw StateError('Only Admin can remove sizes');
+    var removed = 0, blocked = 0;
+    for (final v in await unusedEmptySizes(a)) {
+      try {
+        await ProductRepository.instance.delete(v.product);
+        removed++;
+      } catch (_) {
+        blocked++;
+      }
+    }
+    return (removed, blocked);
+  }
+
   /// Article ke saare sizes / colors ka rate ek saath (0 / null = na badlo).
   Future<int> updatePrices(ShoeArticle a, {double? cost, double? salePrice, double? wholesalePrice, double? reorderLevel}) async {
     var n = 0;
