@@ -42,6 +42,7 @@ import 'party_transaction_screen.dart';
 import 'purchase_screen.dart';
 import 'sale_screen.dart';
 import 'settings_screen.dart';
+import 'setup_guide_screen.dart';
 
 /// Ek dashboard card. [open] aur [onTap] dono null => abhi port nahi hua ("Coming soon").
 class _Action {
@@ -575,6 +576,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padding: EdgeInsets.fromLTRB(12, mq.padding.top + 10, 12, 28 + mq.padding.bottom),
           children: [
             _hero(p, wide: false),
+            _shopNameNudge(p),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -619,6 +621,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _hero(p, wide: true),
+              _shopNameNudge(p),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -661,6 +664,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (h < 12) return Loc.t('Good morning', 'صبح بخیر');
     if (h < 17) return Loc.t('Good afternoon', 'سلام');
     return Loc.t('Good evening', 'شام بخیر');
+  }
+
+  /// Dukaan ka naam abhi tak nahi likha (naya install): bill, WhatsApp, sticker aur backup par
+  /// "Hanna Footwear" aata hai — Admin ko ek tap mein Setup par le jao.
+  Widget _shopNameNudge(AppPalette p) {
+    if (_shopName.trim().isNotEmpty || !Session.isAdmin) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+      child: Material(
+        color: p.amber.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+        child: ListTile(
+          leading: Icon(Icons.storefront, color: p.amber),
+          title: Text(Loc.t('Enter your shop name', 'اپنی دکان کا نام لکھیں'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(Loc.t('It prints on bills, stickers, WhatsApp receipts and backups.',
+              'یہ بل، سٹیکر، واٹس ایپ رسید اور بیک اپ پر آتا ہے۔')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            await Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const RoleGuard(allowed: {'admin'}, child: SetupGuideScreen())));
+            _onRootShown();
+          },
+        ),
+      ),
+    );
   }
 
   /// Executive hero: greeting, dukaan, tareekh, aaj ke 3 figures, gold CTAs aur search.
