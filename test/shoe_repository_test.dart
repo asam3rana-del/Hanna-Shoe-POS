@@ -79,6 +79,43 @@ void main() {
     expect(await repo.existing('822', 'Bata'), isNull);
   });
 
+  test('sirf jore wale sizes bante hain; dobara ek size par baqi duplicate nahi', () async {
+    // 39-44 likha, khareed sirf 40 aur 42 ki.
+    const d = ShoeArticleDraft(
+        article: '505', colors: ['Black'], sizes: ['39', '40', '41', '42', '43', '44'], salePrice: 3000);
+    final made = await repo.createArticle(d, opening: {'Black|40': 2, 'Black|42': 1}, only: {'Black|40', 'Black|42'});
+    expect(made, 2);
+    var a = (await repo.articles()).single;
+    expect(a.sizes, ['40', '42']);
+
+    // Dobara "New Article" se wahi naam, brand ke saath aur rang chhote harfon mein: sirf 43 naya.
+    final dup = await repo.existing('505', 'Servis');
+    expect(dup, isNotNull);
+    final more = await repo.createArticle(
+        ShoeArticleDraft(article: dup!.article, brand: dup.brand, colors: const ['black'], sizes: const ['40', '42', '43'], salePrice: 3000),
+        opening: {'black|43': 1},
+        only: {'black|43'});
+    expect(more, 1);
+    a = (await repo.articles()).single;
+    expect(a.sizes, ['40', '42', '43']);
+    expect(a.variants.length, 3);
+    expect(await stockOf(a, 'Black', '40'), 2);
+
+    // Purchase grid ka "+ Size": sirf naya size, purane nahi.
+    expect(await repo.addCells(a, sizes: ['40', '44']), 1);
+    a = (await repo.articles()).single;
+    expect(a.sizes, ['40', '42', '43', '44']);
+    expect(a.variants.map((v) => v.product.barcode).toSet().length, 4);
+  });
+
+  test('existing: same naam ke do mukhtalif brand hon to andaza nahi', () async {
+    await repo.createArticle(const ShoeArticleDraft(article: '77', brand: 'Bata', colors: [''], sizes: ['8'], salePrice: 1));
+    await repo.createArticle(const ShoeArticleDraft(article: '77', brand: 'Servis', colors: [''], sizes: ['8'], salePrice: 1));
+    expect(await repo.existing('77', ''), isNull);
+    expect((await repo.existing('77', 'servis'))!.brand, 'Servis');
+    expect(shoeArticleKey(' 821   Oxford ', 'Bata'), shoeArticleKey('821 oxford', 'BATA'));
+  });
+
   test('saare sizes ka rate ek saath', () async {
     await repo.createArticle(draft);
     final a = (await repo.articles()).single;

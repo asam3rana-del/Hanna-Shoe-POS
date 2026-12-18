@@ -109,7 +109,7 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
       return;
     }
-    final draft = ShoeArticleDraft(
+    var draft = ShoeArticleDraft(
       article: article,
       brand: _brand.text.trim(),
       gender: _gender,
@@ -121,9 +121,11 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
       wholesalePrice: _num(_wholesale),
       reorderLevel: _num(_reorder),
     );
+    // Sirf abhi dikhne wale khane (size/rang baad mein hataya ho to us ka likha number na gine).
+    final shown = {for (final c in _colorList) for (final s in sizes) '$c|$s'};
     final opening = <String, double>{
       for (final e in _cells.entries)
-        if ((double.tryParse(e.value.text.trim()) ?? 0) > 0) e.key: double.parse(e.value.text.trim()),
+        if (shown.contains(e.key) && (double.tryParse(e.value.text.trim()) ?? 0) > 0) e.key: double.parse(e.value.text.trim()),
     };
     if (_ex == null) {
       final dup = await ShoeRepository.instance.existing(draft.article, draft.brand);
@@ -134,8 +136,8 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
           builder: (ctx) => AlertDialog(
             title: Text(Loc.t('Article already exists', 'آرٹیکل پہلے سے موجود ہے')),
             content: Text(Loc.t(
-                '"${dup.title}" already has ${dup.variants.length} size/color items. Add only the NEW sizes/colors to it? (Existing sizes and their stock stay as they are.)',
-                '"${dup.title}" میں پہلے سے ${dup.variants.length} سائز/رنگ ہیں۔ صرف نئے سائز/رنگ اس میں شامل کریں؟ (پرانے سائز اور ان کا سٹاک ویسا ہی رہے گا۔)')),
+                '"${dup.title}" already has sizes ${dup.sizes.join(', ')}. Only the NEW sizes/colors will be added to it — existing sizes and their stock stay as they are (no duplicates).',
+                '"${dup.title}" میں پہلے سے سائز ${dup.sizes.join('، ')} ہیں۔ صرف نئے سائز/رنگ اسی میں شامل ہوں گے — پرانے سائز اور سٹاک ویسے ہی رہیں گے (ڈبل نہیں بنیں گے)۔')),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
               FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Add new sizes', 'نئے سائز شامل کریں'))),
@@ -143,11 +145,26 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
           ),
         );
         if (go != true || !mounted) return;
+        // Usi article mein (us ka asal naam / brand / qism) — brand mukhtalif likha ho to bhi naya article na bane.
+        draft = ShoeArticleDraft(
+          article: dup.article,
+          brand: dup.brand,
+          gender: dup.gender,
+          category: dup.category,
+          colors: draft.colors,
+          sizes: draft.sizes,
+          cost: draft.cost,
+          salePrice: draft.salePrice,
+          wholesalePrice: draft.wholesalePrice,
+          reorderLevel: draft.reorderLevel,
+        );
       }
     }
     setState(() => _saving = true);
     try {
-      final made = await ShoeRepository.instance.createArticle(draft, opening: opening);
+      // Sirf woh sizes / rang bante hain jin mein jore likhe (maslan 39-44 mein se sirf 40, 42) — baqi khali
+      // sizes faltu items nahi bante. Koi khana na bhara ho to saare naye sizes ban jate hain.
+      final made = await ShoeRepository.instance.createArticle(draft, opening: opening, only: opening.keys.toSet());
       if (!mounted) return;
       final pairs = opening.values.fold(0.0, (a, b) => a + b);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -307,8 +324,8 @@ class _ShoeArticleFormScreenState extends State<ShoeArticleFormScreen> {
             _grid(p),
             const SizedBox(height: 8),
             Text(
-              Loc.t('Each size/color becomes its own item with its own barcode — sell, purchase, return and print labels as usual. Later stock comes through Purchase.',
-                  'ہر سائز/رنگ الگ آئٹم بنتا ہے (اپنا بارکوڈ) — سیل، خریداری، واپسی اور لیبل پرنٹ عام طریقے سے۔ بعد کا سٹاک خریداری سے آئے گا۔'),
+              Loc.t('Only the sizes where you enter pairs are saved (empty boxes are skipped). If you leave all boxes empty, every size is saved with 0 stock. Each size/color gets its own barcode. More sizes later: Purchase > By article > + Size.',
+                  'صرف وہی سائز بنیں گے جن میں جوڑے لکھے (خالی خانے چھوڑ دیے جائیں گے)۔ سب خانے خالی ہوں تو سارے سائز 0 سٹاک کے ساتھ بنیں گے۔ ہر سائز/رنگ کا اپنا بارکوڈ۔ بعد میں نیا سائز: خریداری > By article > + سائز۔'),
               style: TextStyle(fontSize: 12, color: p.textMuted),
             ),
           ]),

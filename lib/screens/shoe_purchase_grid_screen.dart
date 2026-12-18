@@ -93,6 +93,59 @@ class _ShoePurchaseGridScreenState extends State<ShoePurchaseGridScreen> {
     Navigator.of(context).pop(lines);
   }
 
+  /// Grid ke andar hi naya size / rang: sirf wahi khane bante hain (baqi sizes dobara / duplicate nahi).
+  Future<void> _addSize(ShoeArticle a) async {
+    final sizeCtrl = TextEditingController();
+    final colorCtrl = TextEditingController(text: a.colors.where((c) => c.isNotEmpty).length == 1 ? a.colors.firstWhere((c) => c.isNotEmpty) : '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Loc.t('Add size / color', 'سائز / رنگ شامل کریں')),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            controller: sizeCtrl,
+            autofocus: true,
+            decoration: InputDecoration(labelText: Loc.t('Size(s) *', 'سائز *'), hintText: '45   or   40, 41'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: colorCtrl,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: Loc.t('Color (empty = all colors of this article)', 'رنگ (خالی = اس آرٹیکل کے سب رنگ)'),
+              hintText: a.colors.where((c) => c.isNotEmpty).join(', '),
+            ),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Add', 'شامل کریں'))),
+        ],
+      ),
+    );
+    final sizes = parseSizes(sizeCtrl.text);
+    final colors = parseColors(colorCtrl.text);
+    // Controllers dispose nahi: dialog band hone ki animation abhi inhein istemal kar rahi hoti hai.
+    if (ok != true || !mounted || sizes.isEmpty) return;
+    try {
+      final made = await ShoeRepository.instance.addCells(a, sizes: sizes, colors: colors);
+      final fresh = await ShoeRepository.instance.article(a.key);
+      if (!mounted) return;
+      setState(() {
+        _a = fresh ?? a;
+        _all = null;
+      });
+      ShoeRepository.instance.articles().then((v) {
+        if (mounted) setState(() => _all = v);
+      });
+      _toast(made == 0
+          ? Loc.t('These sizes already exist', 'یہ سائز پہلے سے موجود ہیں')
+          : Loc.t('$made new size/color added — now enter pairs', '$made نیا سائز/رنگ شامل — اب جوڑے لکھیں'));
+    } catch (e) {
+      if (mounted) _toast('${Loc.t('Could not add', 'شامل نہیں ہوا')}: $e');
+    }
+  }
+
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
   @override
@@ -271,9 +324,18 @@ class _ShoePurchaseGridScreenState extends State<ShoePurchaseGridScreen> {
         ),
       ),
       const SizedBox(height: 8),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton.icon(
+          onPressed: () => _addSize(a),
+          icon: const Icon(Icons.add),
+          label: Text(Loc.t('Size / color', 'سائز / رنگ')),
+        ),
+      ),
+      const SizedBox(height: 8),
       Text(
-        Loc.t('Small number under each box = pairs in stock now. Empty boxes are skipped. New size / color: Shoe Articles > Add sizes / colors.',
-            'ہر خانے کے نیچے چھوٹا نمبر = ابھی سٹاک۔ خالی خانے چھوڑ دیے جاتے ہیں۔ نیا سائز / رنگ: Shoe Articles > Add sizes / colors۔'),
+        Loc.t('Small number under each box = pairs in stock now. Empty boxes are skipped. Size not in the list? Tap "+ Size / color" — only that size is added.',
+            'ہر خانے کے نیچے چھوٹا نمبر = ابھی سٹاک۔ خالی خانے چھوڑ دیے جاتے ہیں۔ سائز لسٹ میں نہیں؟ "+ سائز / رنگ" دبائیں — صرف وہی سائز بنے گا۔'),
         style: TextStyle(fontSize: 12, color: p.textMuted),
       ),
     ]);

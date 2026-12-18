@@ -95,20 +95,55 @@ class ShoeRepository {
     return null;
   }
 
-  /// Is naam + brand ka article pehle se hai?
-  Future<ShoeArticle?> existing(String article, String brand) => this.article(shoeArticleKey(article, brand));
+  /// Is naam + brand ka article pehle se hai? Brand alag/khali likha ho magar is naam ka sirf ek hi
+  /// article ho to wahi (warna dobara "New Article" se poora naya article — saare sizes duplicate — ban jata).
+  Future<ShoeArticle?> existing(String article, String brand) async {
+    final all = await articles();
+    final key = shoeArticleKey(article, brand);
+    for (final a in all) {
+      if (a.key == key) return a;
+    }
+    final name = shoeArticleKey(article, '');
+    final same = [for (final a in all) if (shoeArticleKey(a.article, '') == name) a];
+    return same.length == 1 ? same.single : null;
+  }
+
+  /// Maujood article mein naye size / rang (sirf jo khane pehle nahi). [colors] khali = article ke saare rang.
+  /// [only] diya ho to sirf wahi khane ('color|size') bante hain.
+  Future<int> addCells(ShoeArticle a, {required List<String> sizes, List<String> colors = const [], Set<String>? only}) {
+    final first = a.variants.first.product;
+    return createArticle(
+      ShoeArticleDraft(
+        article: a.article,
+        brand: a.brand,
+        gender: a.gender,
+        category: a.category,
+        colors: colors.isEmpty ? a.colors : colors,
+        sizes: sizes,
+        cost: a.cost,
+        salePrice: a.normalPrice,
+        wholesalePrice: first.wholesalePrice,
+        reorderLevel: first.reorderLevel,
+      ),
+      only: only,
+    );
+  }
 
   /// Naya article: har color x size ka product. [opening] = 'color|size' -> pairs (khali = 0).
   /// Wapas: kitne naye variants bane (jo pehle se maujood the wo chhor diye).
-  Future<int> createArticle(ShoeArticleDraft d, {Map<String, double> opening = const {}}) async {
-    final existing = {for (final v in await variants()) if (v.articleKey == d.key) '${v.color}|${v.size}'};
+  /// [only] diya ho (khali na ho) to sirf wahi khane bante hain — maslan sirf jin sizes ki khareed hui.
+  Future<int> createArticle(ShoeArticleDraft d, {Map<String, double> opening = const {}, Set<String>? only}) async {
+    final existing = {for (final v in await variants()) if (v.articleKey == d.key) shoeCellKey(v.color, v.size)};
+    final allowed = (only == null || only.isEmpty) ? null : {for (final c in only) shoeCellKey(c.split('|').first, c.split('|').last)};
     final used = await _allBarcodes();
     var next = _nextSeq(used);
     var made = 0;
     for (final color in d.colors) {
       for (final size in d.sizes) {
         final cell = '$color|$size';
-        if (existing.contains(cell)) continue;
+        final ck = shoeCellKey(color, size);
+        if (existing.contains(ck) || (allowed != null && !allowed.contains(ck))) continue;
+        existing.add(ck);
         late String code;
         do {
           code = _code(next++);

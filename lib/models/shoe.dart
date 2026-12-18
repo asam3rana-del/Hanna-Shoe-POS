@@ -201,7 +201,13 @@ class ShoeVariant {
   }
 }
 
-String shoeArticleKey(String article, String brand) => '${brand.trim().toLowerCase()}::${article.trim().toLowerCase()}';
+String shoeArticleKey(String article, String brand) => '${_norm(brand)}::${_norm(article)}';
+
+/// Chhote/bare harf aur faltu spaces ka farq khatam ("821  Oxford" = "821 oxford").
+String _norm(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+/// Rang x size khane ki pehchan ('Black|8'), harfon ke farq ke baghair.
+String shoeCellKey(String color, String size) => '${_norm(color)}|${_norm(size)}';
 
 /// Ek article (maslan "Bata 821") ke saare color x size.
 class ShoeArticle {
