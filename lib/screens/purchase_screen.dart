@@ -34,6 +34,7 @@ import '../widgets/premium_widgets.dart';
 import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
+import 'shoe_article_form_screen.dart';
 
 /// Mirrors PurchaseActivity.kt.
 ///
@@ -639,6 +640,10 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   /// pehle se bill mein ho to us line ki qty barh jati hai.
   Future<void> _addFromArticle() async {
     final lines = await ShoePurchaseGridScreen.open(context);
+    _addArticleLines(lines);
+  }
+
+  void _addArticleLines(List<PurchaseLine>? lines) {
     if (lines == null || lines.isEmpty || !mounted) return;
     var pairs = 0.0;
     setState(() {
@@ -722,6 +727,18 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   /// Kotlin openAddProductDialog(): purchase ke beech mein naya product (naam, unit, retail, wholesale).
   /// Cost isi purchase se banti hai; stock isi bill ke save par lagta hai.
   Future<void> _promptAddProduct(String prefillName) async {
+    // Pehle poora article form: article no., brand, category, rang, size aur khareede hue adad seedha bill mein.
+    // "Saada item" (polish, moze ...) chunein to khali list aati hai aur neeche wala chhota form khulta hai.
+    {
+      final cost = _mainRate, sale = _mainRetail;
+      final lines = await ShoeArticleFormScreen.openForPurchase(context, name: prefillName, cost: cost, sale: sale);
+      if (lines == null || !mounted) return;
+      if (lines.isNotEmpty) {
+        setState(_clearItemEntry);
+        _addArticleLines(lines);
+        return;
+      }
+    }
     final nameCtrl = TextEditingController(text: prefillName);
     final tagCtrl = TextEditingController();
     final categoryCtrl = TextEditingController(text: 'General');
@@ -744,6 +761,10 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
         if (n.isNotEmpty && !categoryNames.any((e) => e.toLowerCase() == n.toLowerCase())) categoryNames.add(n);
       }
     } catch (_) {}
+    // Tayyar qismen bhi (sirf apni banai hui nahi).
+    for (final c in shoeCategories) {
+      if (!categoryNames.any((e) => e.toLowerCase() == c.toLowerCase())) categoryNames.add(c);
+    }
     var unit = unitNames.contains(_selectedUnit) ? _selectedUnit : 'pair';
     var secondaryUnit = 'None';
     var secondaryQty = 0.0;

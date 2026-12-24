@@ -69,6 +69,8 @@ Future<UnitSelection?> showUnitDialog(
   var chosenDefaultUnitIndex = initialDefaultUnitIndex;
   var chosenQuickSaleDefaultUnitIndex = initialQuickSaleDefaultUnitIndex;
 
+  // Jooton / garments mein sirf do unit (carton > pair): teesri sab se choti unit nahi hoti. Purane item par lagi ho to dikhegi.
+  final showTertiary = (initialTertiary != 'None' && initialTertiary.trim().isNotEmpty);
   final primaryCtrl = TextEditingController(text: initialPrimary);
   final secondaryCtrl = TextEditingController(text: initialSecondary == 'None' ? '' : initialSecondary);
   final secondaryQtyCtrl =
@@ -236,7 +238,7 @@ Future<UnitSelection?> showUnitDialog(
                             emoji: '📏',
                             label: Loc.t('Primary Unit', 'بنیادی یونٹ'),
                             accent: ThemeManager.palette.teal,
-                            child: field(primaryCtrl, Loc.t('Type or pick unit, e.g. pcs, kg, box', 'یونٹ لکھیں یا منتخب کریں، مثلاً pcs, kg, box')),
+                            child: field(primaryCtrl, Loc.t('Type or pick unit, e.g. pair, carton', 'یونٹ لکھیں یا منتخب کریں، مثلاً pair, carton')),
                           ),
                           const SizedBox(height: 16),
                           _UnitCard(
@@ -246,11 +248,12 @@ Future<UnitSelection?> showUnitDialog(
                             child: Column(
                               children: [
                                 field(secondaryCtrl, Loc.t('Leave blank if not needed', 'اگر ضرورت نہیں تو خالی چھوڑ دیں')),
-                                field(secondaryQtyCtrl, Loc.t('1 Primary = how many Secondary? e.g. 1 box = 12 pcs', 'بنیادی یونٹ 1 = کتنے ثانوی؟ مثلاً 1 box = 12 pcs'),
+                                field(secondaryQtyCtrl, Loc.t('1 Primary = how many Secondary? e.g. 1 carton = 12 pair', 'بنیادی یونٹ 1 = کتنے ثانوی؟ مثلاً 1 carton = 12 pair'),
                                     kb: const TextInputType.numberWithOptions(decimal: true)),
                               ],
                             ),
                           ),
+                          if (showTertiary) ...[
                           const SizedBox(height: 16),
                           _UnitCard(
                             emoji: '🔸',
@@ -264,6 +267,7 @@ Future<UnitSelection?> showUnitDialog(
                               ],
                             ),
                           ),
+                          ],
                           // Hanna Footwear: "Default Unit" (Sale / Quick Sale) ke chunao hataye — Auto hi kaafi (saada).
                           if (errorText != null)
                             Padding(
